@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+
+.authentication-box {
+  padding: 150px 0;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --color-primary: var(--mantine-color-red-6);
+  --color-accent: var(--mantine-color-red-5);
+  --color-card: var(--mantine-color-gray-0);
+  --color-foreground: var(--mantine-color-gray-9);
+  --color-border: var(--mantine-color-gray-3);
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'Roboto Mono', monospace, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

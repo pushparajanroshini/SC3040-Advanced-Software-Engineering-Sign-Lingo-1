@@ -43,7 +43,7 @@ This guide will walk you through setting up the account management system with S
 3. **Edit `.env.local` and add your credentials:**
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-anon-key-here
    ```
 
 ## Step 4: Set Up Database Schema

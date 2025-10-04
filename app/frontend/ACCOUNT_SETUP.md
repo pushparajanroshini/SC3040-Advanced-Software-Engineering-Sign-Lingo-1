@@ -30,7 +30,7 @@ This document explains how to set up the account management features with Supaba
 3. Copy `.env.local.example` to `.env.local` and fill in your credentials:
    ```
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
    ```
 
 ### 2. Database Schema
@@ -47,7 +47,7 @@ This document explains how to set up the account management features with Supaba
 ### 4. Environment Variables
 Make sure to set up the following environment variables in your deployment platform (Vercel, Netlify, etc.):
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
 ## File Structure
 

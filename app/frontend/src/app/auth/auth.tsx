@@ -6,65 +6,10 @@ import { Anchor, Container, Paper, PaperProps, Text, Title, Stack } from '@manti
 import { TypeAnimation } from "react-type-animation";
 import { LoginForm } from './login';
 import { RegisterForm } from './register';
-import { OTPVerification } from './otp';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-);
 
 export function AuthenticationPage(props: PaperProps) {
     const [type, toggle] = useToggle(['login', 'register']);
     const [loading, setLoading] = useState(false);
-    const [email, setEmail] = useState('');
-    const [showOTP, setShowOTP] = useState(false);
-
-    const handleAuth = async (email: string, password?: string) => {
-        setLoading(true);
-        setEmail(email);
-        
-        try {
-            if (type === 'register') {
-                // Sign up with OTP
-                const { error } = await supabase.auth.signInWithOtp({
-                    email,
-                    options: {
-                        shouldCreateUser: true
-                    }
-                });
-                
-                if (error) throw error;
-                setShowOTP(true);
-            } else {
-                // Sign in with OTP
-                const { error } = await supabase.auth.signInWithOtp({
-                    email,
-                    options: {
-                        shouldCreateUser: false
-                    }
-                });
-                
-                if (error) throw error;
-                setShowOTP(true);
-            }
-        } catch (error: any) {
-            console.error('Auth error:', error);
-            alert(error.message || 'Authentication failed');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleOTPSuccess = () => {
-        // Redirect to main dashboard
-        window.location.href = '/main';
-    };
-
-    const handleBack = () => {
-        setShowOTP(false);
-    };
 
     return (
         <Container size={420} my={40} style={{ display: "flex", justifyContent: "center" }}>
@@ -96,13 +41,10 @@ export function AuthenticationPage(props: PaperProps) {
                 </Text>
 
                 <Paper radius="md" p="xl" withBorder {...props}>
-                    {showOTP ? (
-                        <OTPVerification email={email} onBack={handleBack} onSuccess={handleOTPSuccess} />
-                    ) : type === 'login' ? (
-                        <LoginForm loading={loading} onToggle={toggle} onAuth={handleAuth} />
-                    ) : (
-                        <RegisterForm loading={loading} onToggle={toggle} onAuth={handleAuth} />
-                    )}
+                    {type === 'login'
+                        ? <LoginForm loading={loading} onToggle={toggle} />
+                        : <RegisterForm loading={loading} onToggle={toggle} />
+                    }
                 </Paper>
             </Stack>
         </Container>

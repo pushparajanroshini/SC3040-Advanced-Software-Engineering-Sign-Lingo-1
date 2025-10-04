@@ -1,8 +1,7 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import {
   IconHandClick,
   IconBellRinging,
@@ -14,14 +13,7 @@ import {
   IconSettings,
 } from '@tabler/icons-react';
 import { Code, Group } from '@mantine/core';
-import { createClient } from '@supabase/supabase-js';
 import classes from './navbar.module.css';
-
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-);
 
 const data = [
   { link: '/main/progress', label: 'Progress Dashboard', icon: IconBellRinging },
@@ -33,32 +25,6 @@ const data = [
 
 export function Navbar() {
   const [active, setActive] = useState('Progress Dashboard');
-  const pathname = usePathname();
-
-  // Update active state based on current pathname
-  useEffect(() => {
-    const pathToLabel: { [key: string]: string } = {
-      '/main': 'Home',
-      '/main/progress': 'Progress Dashboard',
-      '/main/leader': 'Leader Dashboard',
-      '/main/learning': 'Learning Corner',
-      '/main/etiquette': 'Basics & Etiquette',
-      '/main/playground': 'Playground',
-      '/main/account': 'Account'
-    };
-    
-    const currentLabel = pathToLabel[pathname] || 'Progress Dashboard';
-    setActive(currentLabel);
-  }, [pathname]);
-
-  const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut();
-      window.location.href = '/';
-    } catch (error) {
-      console.error('Error logging out:', error);
-    }
-  };
 
   const links = data.map((item) => (
     <Link
@@ -80,8 +46,8 @@ export function Navbar() {
           <Link
             href='/main'
             key='/main'
-            data-active={active === 'Home' || undefined}
-            onClick={() => setActive('Home')}
+            data-active={'/main' === active || undefined}
+            onClick={() => setActive('/main')}
           >
             <IconHandClick size={24} />
           </Link>
@@ -92,25 +58,15 @@ export function Navbar() {
       </div>
 
       <div className={classes.footer}>
-        <Link 
-          href="/main/account" 
-          className={classes.link}
-          data-active={active === 'Account' || undefined}
-          onClick={() => setActive('Account')}
-        >
+        <a href="/main/account" className={classes.link} onClick={(event) => event.preventDefault()}>
           <IconSettings className={classes.linkIcon} stroke={1.5} />
           <span>Account</span>
-        </Link>
+        </a>
 
-        <button 
-          className={classes.link} 
-          onClick={handleLogout} 
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-          data-active={active === 'Logout' || undefined}
-        >
+        <a href="/" className={classes.link} onClick={(event) => event.preventDefault()}>
           <IconLogout className={classes.linkIcon} stroke={1.5} />
           <span>Logout</span>
-        </button>
+        </a>
       </div>
 
 

@@ -108,6 +108,14 @@ class ApiClient {
     return this.get('/api/profile');
   }
 
+  async getLeaderboard(page: number = 1, pageSize: number = 10) {
+    return this.get(`/api/leaderboard?page=${page}&page_size=${pageSize}`);
+  }
+
+  async getMyRank() {
+    return this.get('/api/leaderboard/my-rank');
+  }
+
   async getMyData() {
     return this.get('/api/my-data');
   }

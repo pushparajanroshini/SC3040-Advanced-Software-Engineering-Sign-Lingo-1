@@ -50,7 +50,7 @@ export default function ASLHomePage() {
         setAuthTest({ loading: true, success: false, error: null, data: null });
         
         try {
-            const data = await apiClient.getMyData();
+            const data = await apiClient.getMyRank();
             setAuthTest({ 
                 loading: false, 
                 success: true, 

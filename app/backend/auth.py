@@ -49,7 +49,7 @@ class SupabaseAuth:
             # Decode JWT token without verification first to get header
             unverified_header = jwt.get_unverified_header(token)
             
-            # Get the JWT secret from Supabase (this is the JWT secret, not the anon key)
+            # Get the JWT secret from Supabase (this is the JWT secret, not the publishable key)
             jwt_secret = settings.supabase_jwt_secret
             
             if not jwt_secret:

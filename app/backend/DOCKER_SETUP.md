@@ -203,7 +203,7 @@ docker-compose build --no-cache
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `SUPABASE_URL` | Your Supabase project URL | `https://abc123.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | Public anon key | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...` |
+| `SUPABASE_PUBLISHABLE_KEY` | Public publishable key | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...` |
 | `SUPABASE_JWT_SECRET` | JWT signing secret | `your-jwt-secret-here` |
 | `SECRET_KEY` | FastAPI secret key | `your-secret-key-here` |
 | `ENVIRONMENT` | Environment mode | `development` or `production` |

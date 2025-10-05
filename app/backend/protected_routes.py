@@ -89,7 +89,7 @@ async def get_public_data(current_user: Dict[str, Any] = Depends(get_current_use
         }
     else:
         return {
-            "message": "Hello anonymous user!",
+            "message": "Hello guest user!",
             "is_authenticated": False
         }
 

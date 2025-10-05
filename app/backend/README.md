@@ -140,7 +140,7 @@ docker-compose --profile production up --build
 
 The application is designed to work with Supabase as the primary database. Key features:
 
-- **Supabase Client**: Configured for both anonymous and admin operations
+- **Supabase Client**: Configured for both public and admin operations
 - **Authentication**: Integrated with Supabase Auth
 - **Real-time**: Ready for Supabase real-time subscriptions
 - **Storage**: Prepared for Supabase Storage integration

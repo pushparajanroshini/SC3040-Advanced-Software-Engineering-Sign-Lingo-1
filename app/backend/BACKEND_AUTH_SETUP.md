@@ -10,7 +10,7 @@ This guide explains how to set up authentication for your FastAPI backend using 
 2. **Navigate to Settings → API**
 3. **Copy the following values:**
    - `Project URL` (e.g., `https://your-project.supabase.co`)
-   - `Publishable Key` (anon/public key)
+   - `Publishable Key` (public key)
    - `JWT Secret` (from the JWT Settings section)
 
 ### **2. Create Backend Environment File**

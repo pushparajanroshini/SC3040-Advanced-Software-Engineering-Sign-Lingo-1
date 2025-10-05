@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     # Supabase Configuration
     supabase_url: str = os.getenv("SUPABASE_URL", "")
     supabase_publishable_key: str = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    # Backwards/aliases used elsewhere in code
+    supabase_anon_key: str = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     supabase_jwt_secret: str = os.getenv("SUPABASE_JWT_SECRET", "")
     
     # FastAPI Configuration

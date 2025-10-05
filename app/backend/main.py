@@ -6,6 +6,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from protected_routes import router as protected_router
+from leaderboard_routes import router as leaderboard_router
+import logging
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Create FastAPI app
 app = FastAPI(
@@ -23,8 +29,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include protected routes
-app.include_router(protected_router)
+# Include routes with error handling
+try:
+    app.include_router(protected_router)
+    app.include_router(leaderboard_router)
+    logger.info("Routes loaded successfully")
+except Exception as e:
+    logger.error(f"Error loading routes: {e}")
+    raise
 
 # Health check endpoint
 @app.get("/")

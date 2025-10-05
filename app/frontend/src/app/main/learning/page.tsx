@@ -14,6 +14,7 @@ import {
     Timeline,
     ThemeIcon,
 } from "@mantine/core"
+import Link from "next/link";
 
 import {
     IconBook,
@@ -32,7 +33,7 @@ import {
 const learningPath = [
     {
         id: 1,
-        title: "Level 0: ASL Alphabet",
+        title: "ASL Alphabets 1",
         description: "Master the 26 letters of the ASL alphabet",
         type: "lesson",
         status: "completed",
@@ -42,37 +43,54 @@ const learningPath = [
         tests: 1,
         stars: 3,
         icon: IconBook,
+        path: "/main/learning/module-0/lesson-1",
     },
     {
         id: 2,
-        title: "Level 0: Numbers 1-20",
-        description: "Count from 1 to 20 in ASL",
+        title: "ASL Alphabets 2",
+        description: "Master the 26 letters of the ASL alphabet",
         type: "lesson",
         status: "completed",
+        progress: 100,
+        lessons: 5,
+        games: 3,
+        tests: 1,
+        stars: 3,
+        icon: IconBook,
+        path: "/main/learning/module-0/lesson-2", 
+    },
+    {
+        id: 3,
+        title: "Numbers 1-20",
+        description: "Count from 1 to 20 in ASL",
+        type: "lesson",
+        status: "current",
         progress: 60,
         lessons: 3,
         games: 2,
         tests: 1,
         stars: 2,
         icon: IconBook,
+        path: "/main/learning/module-0/lesson-3",
     },
     {
-        id: 3,
-        title: "Level 1: Basic Greetings",
+        id: 4,
+        title: "Basic Greetings",
         description: "Learn essential greeting signs",
         type: "lesson",
-        status: "current",
+        status: "locked",
         progress: 100,
         lessons: 4,
         games: 2,
         tests: 1,
         stars: 3,
         icon: IconBook,
+        path: "/main/learning/module-1/lesson-1",
     },
 
     {
-        id: 4,
-        title: "Level 2: Family Signs",
+        id: 5,
+        title: "Family Signs",
         description: "Signs for family members",
         type: "lesson",
         status: "locked",
@@ -82,10 +100,11 @@ const learningPath = [
         tests: 1,
         stars: 0,
         icon: IconBook,
+        path: "/main/learning/module-1/lesson-32",
     },
     {
-        id: 5,
-        title: "Level 3: Colors & Shapes",
+        id: 6,
+        title: "Colors & Shapes",
         description: "Express colors and basic shapes",
         type: "lesson",
         status: "locked",
@@ -95,6 +114,7 @@ const learningPath = [
         tests: 1,
         stars: 0,
         icon: IconBook,
+        path: "/main/learning/module-2/lesson-1",
     },
 ]
 
@@ -145,99 +165,299 @@ export default function LearningCornerPage() {
                         </Title>
 
                         <Timeline active={2} bulletSize={24} lineWidth={3}>
-                            {learningPath.map((item, index) => (
+                            {/* --- Module 0 Header --- */}
+                            <Timeline.Item
+                                bullet={<IconTrophy size={16} color="white" />}
+                                title={
+                                <Title order={3} style={{ color: "var(--color-primary)" }}>
+                                    Module 0: ASL Foundations
+                                </Title>
+                                }
+                                lineVariant="dashed"
+                                color="var(--color-primary)"
+                            >
+                                <Text c="dimmed" mb="md">
+                                Learn the core ASL basics — alphabets and numbers.
+                                </Text>
+                            </Timeline.Item>
+
+                            {/* Lessons for Module 0 */}
+                            {learningPath.slice(0, 3).map((item) => (
                                 <Timeline.Item
-                                    key={item.id}
-                                    color={
-                                        item.status === "completed"
-                                            ? "green"
-                                            : item.status === "current"
-                                                ? "red"
-                                                : "gray"
-                                    }
-                                    bullet={
-                                        item.status === "completed" ? (
-                                            <IconCheck size={16} color="white" />
-                                        ) : item.status === "current" ? (
-                                            <IconPlayerPlay size={16} color="white" />
-                                        ) : (
-                                            <IconLock size={16} color="white" />
-                                        )
-                                    }
-                                    title={
-                                        <Group justify="space-between" mb="xs">
-                                            <Text fw={600} size="lg" style={{ color: "var(--color-foreground)" }}>
-                                                {item.title}
-                                            </Text>
-                                            {item.status === "completed" && (
-                                                <Group gap="xs">
-                                                    {[...Array(item.stars)].map((_, i) => (
-                                                        <IconStar key={i} size={16} fill="var(--color-accent)" color="var(--color-accent)" />
-                                                    ))}
-                                                </Group>
-                                            )}
-                                        </Group>
-                                    }
-                                    style={{
-                                        "--timeline-bullet-bg":
-                                            item.status === "completed"
-                                                ? "var(--color-primary)"
-                                                : item.status === "current"
-                                                    ? "var(--color-accent)"
-                                                    : "#9CA3AF",
-                                        "--timeline-line-color": "var(--color-border)",
-                                    }}
-                                >
-                                    <Text c="dimmed" mb="md">
-                                        {item.description}
+                                key={item.id}
+                                color={
+                                    item.status === "completed"
+                                    ? "green"
+                                    : item.status === "current"
+                                    ? "red"
+                                    : "gray"
+                                }
+                                bullet={
+                                    item.status === "completed" ? (
+                                    <IconCheck size={16} color="white" />
+                                    ) : item.status === "current" ? (
+                                    <IconPlayerPlay size={16} color="white" />
+                                    ) : (
+                                    <IconLock size={16} color="white" />
+                                    )
+                                }
+                                title={
+                                    <Group justify="space-between" mb="xs">
+                                    <Text fw={600} size="lg" style={{ color: "var(--color-foreground)" }}>
+                                        {item.title}
                                     </Text>
-
-                                    {item.status !== "locked" && (
-                                        <>
-                                            <Group mb="md">
-                                                <Badge variant="light" leftSection={<IconBook size={12} />} style={{ backgroundColor: "var(--mantine-color-gray-5)", color: "white" }}>
-                                                    {item.lessons} Lessons
-                                                </Badge>
-                                                <Badge variant="light" leftSection={<IconDeviceGamepad size={12} />} style={{ backgroundColor: "var(--mantine-color-gray-5)", color: "white" }}>
-                                                    {item.games} Games
-                                                </Badge>
-                                                <Badge variant="light" leftSection={<IconCertificate size={12} />} style={{ backgroundColor: "var(--mantine-color-gray-5)", color: "white" }}>
-                                                    {item.tests} Test
-                                                </Badge>
-                                            </Group>
-
-                                            <Progress value={item.progress} mb="md" color="var(--color-primary)" size="lg" />
-
-                                            <Group>
-                                                {item.status === "completed" ? (
-                                                    <Button
-                                                        variant="outline"
-                                                        leftSection={<IconCheck size={16} />}
-                                                        style={{ borderColor: "var(--color-primary)", color: "var(--color-primary)" }}
-                                                    >
-                                                        Review
-                                                    </Button>
-                                                ) : (
-                                                    <Button
-                                                        variant="filled"
-                                                        leftSection={<IconPlayerPlay size={16} />}
-                                                        style={{ backgroundColor: "var(--color-primary)" }}
-                                                    >
-                                                        {item.progress > 0 ? "Continue" : "Start"}
-                                                    </Button>
-                                                )}
-                                            </Group>
-                                        </>
+                                    {item.status === "completed" && (
+                                        <Group gap="xs">
+                                        {[...Array(item.stars)].map((_, i) => (
+                                            <IconStar
+                                            key={i}
+                                            size={16}
+                                            fill="var(--color-accent)"
+                                            color="var(--color-accent)"
+                                            />
+                                        ))}
+                                        </Group>
                                     )}
+                                    </Group>
+                                }
+                                style={{
+                                    "--timeline-bullet-bg":
+                                    item.status === "completed"
+                                        ? "var(--color-primary)"
+                                        : item.status === "current"
+                                        ? "var(--color-accent)"
+                                        : "#9CA3AF",
+                                    "--timeline-line-color": "var(--color-border)",
+                                }}
+                                >
+                                <Text c="dimmed" mb="md">
+                                    {item.description}
+                                </Text>
 
-                                    {item.status === "locked" && (
-                                        <Text c="dimmed" fs="italic">
-                                            Complete previous lessons to unlock
-                                        </Text>
-                                    )}
+                                {item.status !== "locked" && (
+                                    <>
+                                    <Group mb="md">
+                                        <Badge
+                                        variant="light"
+                                        leftSection={<IconBook size={12} />}
+                                        style={{
+                                            backgroundColor: "var(--mantine-color-gray-5)",
+                                            color: "white",
+                                        }}
+                                        >
+                                        {item.lessons} Lessons
+                                        </Badge>
+                                        <Badge
+                                        variant="light"
+                                        leftSection={<IconDeviceGamepad size={12} />}
+                                        style={{
+                                            backgroundColor: "var(--mantine-color-gray-5)",
+                                            color: "white",
+                                        }}
+                                        >
+                                        {item.games} Games
+                                        </Badge>
+                                        <Badge
+                                        variant="light"
+                                        leftSection={<IconCertificate size={12} />}
+                                        style={{
+                                            backgroundColor: "var(--mantine-color-gray-5)",
+                                            color: "white",
+                                        }}
+                                        >
+                                        {item.tests} Test
+                                        </Badge>
+                                    </Group>
+
+                                    <Progress
+                                        value={item.progress}
+                                        mb="md"
+                                        color="var(--color-primary)"
+                                        size="lg"
+                                    />
+
+                                    <Group>
+                                        {item.status === "completed" ? (
+                                        <Link href={item.path} style={{ textDecoration: "none" }}>
+                                            <Button
+                                                variant="outline"
+                                                leftSection={<IconCheck size={16} />}
+                                                style={{
+                                                borderColor: "var(--color-primary)",
+                                                color: "var(--color-primary)",
+                                                }}
+                                            >
+                                                Review
+                                            </Button>
+                                        </Link>
+                                        ) : (
+                                        <Link href={item.path} style={{ textDecoration: "none" }}>
+                                            <Button
+                                                variant="filled"
+                                                leftSection={<IconPlayerPlay size={16} />}
+                                                style={{ backgroundColor: "var(--color-primary)" }}
+                                            >
+                                                {item.progress > 0 ? "Continue" : "Start"}
+                                            </Button>
+                                        </Link>
+                                        )}
+                                    </Group>
+                                    </>
+                                )}
+
+                                {item.status === "locked" && (
+                                    <Text c="dimmed" fs="italic">
+                                    Complete previous lessons to unlock
+                                    </Text>
+                                )}
                                 </Timeline.Item>
                             ))}
-                        </Timeline>
+
+                            {/* --- Module 1 Header --- */}
+                            <Timeline.Item
+                                bullet={<IconTrophy size={16} color="white" />}
+                                title={
+                                <Title order={3} style={{ color: "var(--color-primary)" }}>
+                                    Module 1: Basic Communication
+                                </Title>
+                                }
+                                lineVariant="dashed"
+                                color="var(--color-primary)"
+                            >
+                                <Text c="dimmed" mb="md">
+                                Learn greetings and simple conversational signs.
+                                </Text>
+                            </Timeline.Item>
+
+                            {/* Lessons for Module 1 */}
+                            {learningPath.slice(3, 4).map((item) => (
+                                <Timeline.Item
+                                key={item.id}
+                                color={
+                                    item.status === "completed"
+                                    ? "green"
+                                    : item.status === "current"
+                                    ? "red"
+                                    : "gray"
+                                }
+                                bullet={
+                                    item.status === "completed" ? (
+                                    <IconCheck size={16} color="white" />
+                                    ) : item.status === "current" ? (
+                                    <IconPlayerPlay size={16} color="white" />
+                                    ) : (
+                                    <IconLock size={16} color="white" />
+                                    )
+                                }
+                                title={
+                                    <Group justify="space-between" mb="xs">
+                                    <Text fw={600} size="lg" style={{ color: "var(--color-foreground)" }}>
+                                        {item.title}
+                                    </Text>
+                                    {item.status === "completed" && (
+                                        <Group gap="xs">
+                                        {[...Array(item.stars)].map((_, i) => (
+                                            <IconStar
+                                            key={i}
+                                            size={16}
+                                            fill="var(--color-accent)"
+                                            color="var(--color-accent)"
+                                            />
+                                        ))}
+                                        </Group>
+                                    )}
+                                    </Group>
+                                }
+                                style={{
+                                    "--timeline-bullet-bg":
+                                    item.status === "completed"
+                                        ? "var(--color-primary)"
+                                        : item.status === "current"
+                                        ? "var(--color-accent)"
+                                        : "#9CA3AF",
+                                    "--timeline-line-color": "var(--color-border)",
+                                }}
+                                >
+                                <Text c="dimmed" mb="md">
+                                    {item.description}
+                                </Text>
+                                {/* reuse buttons, progress, badges same as above */}
+                                </Timeline.Item>
+                            ))}
+
+                            {/* --- Module 2 Header --- */}
+                            <Timeline.Item
+                                bullet={<IconTrophy size={16} color="white" />}
+                                title={
+                                <Title order={3} style={{ color: "var(--color-primary)" }}>
+                                    Module 2: Everyday Vocabulary
+                                </Title>
+                                }
+                                lineVariant="dashed"
+                                color="var(--color-primary)"
+                            >
+                                <Text c="dimmed" mb="md">
+                                Explore family, colors, and shape signs.
+                                </Text>
+                            </Timeline.Item>
+
+                            {/* Lessons for Module 2 */}
+                            {learningPath.slice(4, 6).map((item) => (
+                                <Timeline.Item
+                                key={item.id}
+                                color={
+                                    item.status === "completed"
+                                    ? "green"
+                                    : item.status === "current"
+                                    ? "red"
+                                    : "gray"
+                                }
+                                bullet={
+                                    item.status === "completed" ? (
+                                    <IconCheck size={16} color="white" />
+                                    ) : item.status === "current" ? (
+                                    <IconPlayerPlay size={16} color="white" />
+                                    ) : (
+                                    <IconLock size={16} color="white" />
+                                    )
+                                }
+                                title={
+                                    <Group justify="space-between" mb="xs">
+                                    <Text fw={600} size="lg" style={{ color: "var(--color-foreground)" }}>
+                                        {item.title}
+                                    </Text>
+                                    {item.status === "completed" && (
+                                        <Group gap="xs">
+                                        {[...Array(item.stars)].map((_, i) => (
+                                            <IconStar
+                                            key={i}
+                                            size={16}
+                                            fill="var(--color-accent)"
+                                            color="var(--color-accent)"
+                                            />
+                                        ))}
+                                        </Group>
+                                    )}
+                                    </Group>
+                                }
+                                style={{
+                                    "--timeline-bullet-bg":
+                                    item.status === "completed"
+                                        ? "var(--color-primary)"
+                                        : item.status === "current"
+                                        ? "var(--color-accent)"
+                                        : "#9CA3AF",
+                                    "--timeline-line-color": "var(--color-border)",
+                                }}
+                                >
+                                <Text c="dimmed" mb="md">
+                                    {item.description}
+                                </Text>
+                                {/* reuse buttons, progress, badges same as above */}
+                                </Timeline.Item>
+                            ))}
+                            </Timeline>
+
                     </Card>
                 </Grid.Col>
 

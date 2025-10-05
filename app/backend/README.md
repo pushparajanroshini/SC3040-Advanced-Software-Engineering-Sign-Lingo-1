@@ -48,8 +48,8 @@ App/backend/
 3. **Edit `.env` with your Supabase credentials:**
    ```env
    SUPABASE_URL=your_supabase_url_here
-   SUPABASE_ANON_KEY=your_supabase_anon_key_here
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key_here
+   SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key_here
+   SUPABASE_JWT_SECRET=your_supabase_jwt_secret_here
    SECRET_KEY=your-secret-key-change-in-production
    ```
 
@@ -171,8 +171,8 @@ Models are defined in `app/models/` using Pydantic for validation and serializat
 Ensure all required environment variables are set in production:
 
 - `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_JWT_SECRET`
 - `SECRET_KEY`
 - `ALLOWED_ORIGINS`
 

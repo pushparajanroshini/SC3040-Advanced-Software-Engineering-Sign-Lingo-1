@@ -46,8 +46,34 @@ const supabase = createClient(
 export default function LeaderboardPage() {
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  // ✅ Fetch data from your backend API instead of Supabase
+  useEffect(() => {
+  const fetchLeaderboard = async () => {
+    try {
+      const response = await fetch("https://sc3040-backend.onrender.com/api/leaderboard");
+      const data = await response.json();
 
+      console.log("Leaderboard data from backend:", data);
+
+      // ✅ The array is inside data.items
+      if (Array.isArray(data.items)) {
+        setAllUsers(data.items);
+      } else {
+        console.error("Unexpected API format:", data);
+        setAllUsers([]);
+      }
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      setAllUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchLeaderboard();
   // ✅ Fetch data from Supabase
+
+  /* from supa directly
   useEffect(() => {
     const fetchData = async () => {
       const { data, error } = await supabase
@@ -65,6 +91,7 @@ export default function LeaderboardPage() {
     };
 
     fetchData();
+    */
   }, []);
 
   // ✅ Derived data

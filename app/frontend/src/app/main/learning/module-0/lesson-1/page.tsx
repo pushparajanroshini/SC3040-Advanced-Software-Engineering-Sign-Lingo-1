@@ -1,4 +1,5 @@
 "use client";
+import { createClient } from "@supabase/supabase-js"; //subaj
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
@@ -13,6 +14,45 @@ import {
 } from "@mantine/core";
 import Link from "next/link";
 import { IconHeart } from "@tabler/icons-react";
+
+//supabase
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+// ----------------- SAFE SCORE UPDATE -----------------
+async function addLessonScore(userId: string, points: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("score, m0l1")
+    .eq("id", userId)
+    .single();
+
+  if (fetchError) {
+    console.error("Error fetching user data:", fetchError);
+    return;
+  }
+
+  const totalScore = userData.score ?? 0;
+  const lessonScore = userData.m0l1 ?? 0;
+
+   // First-time attempt only adds to total score
+  const isFirstAttempt = lessonScore === 0;
+  const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
+
+  // Always update lesson score if it's higher
+  const newLessonScore = Math.max(lessonScore, points);
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ score: newTotalScore, m0l1: newLessonScore })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating score:", updateError);
+  else console.log("Score updated:", data);
+}
 
 /* ---------- LESSON DATA ---------- */
 const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
@@ -81,11 +121,16 @@ function DragDropGame({ letters, onDone }) {
     setTiles(shuffle(letters));
   };
 
+  const handleContinue = () => {
+    const correctCount = bins.filter(b => b.placed === b.letter).length;
+    onDone(correctCount); // pass the score to parent
+  };
+
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
       <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
       <Text size="sm" mb="sm">
-        Drag each sign onto its matching letter. Double-click to remove a card before checking.
+        T Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
 
       <div
@@ -202,7 +247,7 @@ function DragDropGame({ letters, onDone }) {
           </Button>
         ) : (
           <>
-            <Button color="green" onClick={onDone}>
+            <Button color="green" onClick={handleContinue}>
               Continue
             </Button>
             <Button variant="outline" onClick={handleRetry}>
@@ -238,16 +283,22 @@ function CameraRecap({ letters, onDone }) {
     };
   }, []);
 
+  const [correctCount, setCorrectCount] = useState(0);
+
   const capture = () => {
-    const ok = new Date().getSeconds() % 2 === 0;
+    const ok = new Date().getSeconds() % 2 === 0; // placeholder check
     setResult(ok);
+    if (ok) setCorrectCount(prev => prev + 1);
   };
   const next = () => {
     if (index < letters.length - 1) {
-      setIndex((i) => i + 1);
+      setIndex(i => i + 1);
       setResult(null);
-    } else onDone();
+    } else {
+      onDone(correctCount); // pass total correct answers
+    }
   };
+
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
@@ -310,15 +361,56 @@ export default function Lesson1Page() {
   const currentLetter = letters[index];
   const progress = ((index + 1) / letters.length) * 100;
 
+  //supaj get userid
+  const [userId, setUserId] = useState<string | null>(null);
+  const [scoreUpdated, setScoreUpdated] = useState(false);
+
+   // ✅ Declare these BEFORE useEffect
+  const [dragDropScore, setDragDropScore] = useState(0);
+  const [cameraScore, setCameraScore] = useState(0);
+  
+   // Get user ID from Supabase Auth on page load
+  useEffect(() => {
+    (async () => {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) console.error("Error fetching user:", error);
+      else if (user) setUserId(user.id);
+    })();
+  }, []);
+
+   // update score once when lesson done
+  useEffect(() => {
+    if (stage === "done" && userId && !scoreUpdated) {
+      const totalPoints = dragDropScore + cameraScore; // sum of both games
+      addLessonScore(userId, totalPoints);
+      setScoreUpdated(true);
+    }
+  }, [stage, userId, scoreUpdated, dragDropScore, cameraScore]);
+
+
   const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
 
+
+  // When DragDrop finishes
   if (stage === "dragdrop")
-    return <DragDropGame letters={["A","B","C","D","E"]} onDone={() => setStage("camera")} />;
+    return <DragDropGame 
+              letters={["A","B","C","D","E"]} 
+              onDone={(score) => {
+                  setDragDropScore(score);
+                  setStage("camera");
+              }} />;
 
+  // When CameraRecap finishes
   if (stage === "camera")
-    return <CameraRecap letters={["F","G","H","I","J"]} onDone={() => setStage("done")} />;
+    return <CameraRecap 
+              letters={["F","G","H","I","J"]} 
+              onDone={(score) => {
+                  setCameraScore(score);
+                  setStage("done");
+              }} />;
 
+  
   if (stage === "done")
     return (
       <Container py="xl">

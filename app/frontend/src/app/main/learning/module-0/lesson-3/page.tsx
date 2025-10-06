@@ -4,6 +4,13 @@ import { useState, useEffect } from "react";
 import { Container, Title, Text, Button, Group, Card } from "@mantine/core";
 import Link from "next/link";
 
+//supaj
+import { createClient } from "@supabase/supabase-js";
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
 /* ---------- DATA ---------- */
 const numbers = Array.from({ length: 20 }, (_, i) => (i + 1).toString());
 const ASSETS = numbers.map((n) => ({
@@ -19,6 +26,34 @@ function shuffle(arr) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+
+// Add lesson score to Supabase
+async function addLessonScore(userId: string, points: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("score, m0l3")
+    .eq("id", userId)
+    .single();
+
+  if (fetchError) return console.error("Error fetching user data:", fetchError);
+
+  const totalScore = userData.score ?? 0;
+  const lessonScore = userData.m0l3 ?? 0;
+
+  const isFirstAttempt = lessonScore === 0;
+  const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
+  const newLessonScore = Math.max(lessonScore, points);
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ score: newTotalScore, m0l3: newLessonScore })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating score:", updateError);
+  else console.log("Score updated:", data);
 }
 
 /* ---------- QUICK TAP GAME ---------- */
@@ -144,7 +179,7 @@ function QuickTapGame({ numbers, onDone }) {
           </Text>
           <Group justify="center">
             <Button onClick={handleRestart}>Retry</Button>
-            <Button color="green" onClick={onDone}>
+            <Button color="green" onClick={onDone(score)}>
               Continue
             </Button>
           </Group>
@@ -158,13 +193,34 @@ function QuickTapGame({ numbers, onDone }) {
 export default function Lesson3Page() {
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState("learn"); // learn → game → done
+
+  const [userId, setUserId] = useState<string | null>(null);
+  const [scoreUpdated, setScoreUpdated] = useState(false);
+
   const current = ASSETS[index];
+
+  // Get user ID from Supabase Auth
+  useEffect(() => {
+    (async () => {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) console.error("Error fetching user:", error);
+      else if (user) setUserId(user.id);
+    })();
+  }, []);
+
+  // Update score once game done
+  const handleGameDone = (score: number) => {
+    setStage("done");
+    if (userId && !scoreUpdated) {
+      addLessonScore(userId, score);
+      setScoreUpdated(true);
+    }
+  };
 
   const next = () => setIndex((i) => Math.min(i + 1, ASSETS.length - 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
 
-  if (stage === "game")
-    return <QuickTapGame numbers={numbers} onDone={() => setStage("done")} />;
+  if (stage === "game") return <QuickTapGame numbers={numbers} onDone={handleGameDone} />;
 
   if (stage === "done")
     return (
@@ -182,92 +238,29 @@ export default function Lesson3Page() {
   // ---------- LESSON CONTENT ----------
   return (
     <Container size="lg" py="xl">
-      <Card
-        p="xl"
-        radius="lg"
-        shadow="md"
-        style={{
-          backgroundColor: "var(--color-card)",
-          border: "1px solid var(--color-border)",
-        }}
-      >
-        {/* Header */}
-        <Title
-          order={2}
-          mb="md"
-          style={{ color: "var(--color-primary)", textAlign: "center" }}
-        >
-          Lesson 3: ASL Numbers (1–20)
-        </Title>
+      {/* Lesson Card & Navigation */}
+      <Card p="xl" radius="lg" shadow="md" style={{ backgroundColor: "var(--color-card)", border: "1px solid var(--color-border)" }}>
+        <Title order={2} mb="md" style={{ color: "var(--color-primary)", textAlign: "center" }}>Lesson 3: ASL Numbers (1–20)</Title>
 
-        {/* Large Number */}
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <Text
-            size="80px"
-            fw={900}
-            style={{
-              color: "var(--color-accent)",
-              letterSpacing: "4px",
-            }}
-          >
-            {current.number}
-          </Text>
+          <Text size="80px" fw={900} style={{ color: "var(--color-accent)", letterSpacing: "4px" }}>{current.number}</Text>
         </div>
 
-        {/* Image only */}
         <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          <Text fw={600} mb="xs" ta="center">
-            ASL Sign Image
-          </Text>
-          <img
-            src={current.image}
-            alt={`ASL sign for number ${current.number}`}
-            style={{
-              borderRadius: "12px",
-              width: "80%",
-              maxWidth: "500px",
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
-            }}
-          />
+          <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
+          <img src={current.image} alt={`ASL sign for number ${current.number}`} style={{ borderRadius: "12px", width: "80%", maxWidth: "500px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
         </div>
 
-        {/* Navigation */}
         <Group justify="space-between" mt="xl">
-          <Button
-            onClick={prev}
-            disabled={index === 0}
-            variant="outline"
-            style={{
-              borderColor: "var(--color-primary)",
-              color: "var(--color-primary)",
-            }}
-          >
-            Previous
-          </Button>
-
+          <Button onClick={prev} disabled={index === 0} variant="outline" style={{ borderColor: "var(--color-primary)", color: "var(--color-primary)" }}>Previous</Button>
           {index < ASSETS.length - 1 ? (
-            <Button
-              onClick={next}
-              variant="filled"
-              style={{ backgroundColor: "var(--color-primary)" }}
-            >
-              Next
-            </Button>
+            <Button onClick={next} variant="filled" style={{ backgroundColor: "var(--color-primary)" }}>Next</Button>
           ) : (
-            <Button
-              variant="filled"
-              color="green"
-              onClick={() => setStage("game")}
-            >
-              Start Game
-            </Button>
+            <Button variant="filled" color="green" onClick={() => setStage("game")}>Start Game</Button>
           )}
         </Group>
 
-        {/* Progress indicator */}
-        <Text size="sm" mt="md" ta="center" c="dimmed">
-          {index + 1} of {ASSETS.length}
-        </Text>
+        <Text size="sm" mt="md" ta="center" c="dimmed">{index + 1} of {ASSETS.length}</Text>
       </Card>
     </Container>
   );

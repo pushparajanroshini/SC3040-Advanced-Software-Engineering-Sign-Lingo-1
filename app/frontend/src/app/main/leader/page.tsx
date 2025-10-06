@@ -1,5 +1,8 @@
 "use client"
 
+import { createClient } from "@supabase/supabase-js"; //supaj
+import { useEffect, useState } from "react"; //supaj
+
 import {
   Container,
   Title,
@@ -33,79 +36,43 @@ import {
   IconBolt,
 } from "@tabler/icons-react"
 
-export default function LeaderboardPage() {
-  const topUsers = [
-    {
-      id: 1,
-      name: "Sarah Chen",
-      avatar: "/user-avatar-female.jpg",
-      score: 2850,
-      level: 15,
-      streak: 28,
-      signsLearned: 450,
-      rank: 1,
-      change: "up",
-    },
-    {
-      id: 2,
-      name: "Marcus Johnson",
-      avatar: "/user-avatar-male.jpg",
-      score: 2720,
-      level: 14,
-      streak: 22,
-      signsLearned: 420,
-      rank: 2,
-      change: "same",
-    },
-    {
-      id: 3,
-      name: "Emma Rodriguez",
-      avatar: "/user-avatar-female.jpg",
-      score: 2650,
-      level: 13,
-      streak: 19,
-      signsLearned: 395,
-      rank: 3,
-      change: "up",
-    },
-  ]
+//supaj
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
-  const allUsers = [
-    ...topUsers,
-    {
-      id: 4,
-      name: "Alex Kim",
-      avatar: "/user-avatar-female.jpg",
-      score: 2480,
-      level: 12,
-      streak: 15,
-      signsLearned: 360,
-      rank: 4,
-      change: "down",
-    },
-    {
-      id: 5,
-      name: "Jordan Smith",
-      avatar: "/user-avatar-male.jpg",
-      score: 2350,
-      level: 11,
-      streak: 12,
-      signsLearned: 340,
-      rank: 5,
-      change: "up",
-    },
-    {
-      id: 6,
-      name: "You",
-      avatar: "/user-avatar-male.jpg",
-      score: 2180,
-      level: 10,
-      streak: 8,
-      signsLearned: 310,
-      rank: 6,
-      change: "up",
-    },
-  ]
+
+export default function LeaderboardPage() {
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // ✅ Fetch data from Supabase
+  useEffect(() => {
+    const fetchData = async () => {
+      const { data, error } = await supabase
+        .from("users")
+        .select("*")
+        .order("score", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching leaderboard:", error);
+      } else {
+        console.log("Leaderboard data:", data); // ← check this
+        setAllUsers(data);
+      }
+      setLoading(false);
+    };
+
+    fetchData();
+  }, []);
+
+  // ✅ Derived data
+  const topUsers = allUsers.slice(0, 3);
+
+
+//removed default all users
+//removed default top users
 
   const achievements = [
     { icon: IconFlame, label: "Fire Streak", count: 28, color: "orange" },
@@ -194,7 +161,7 @@ export default function LeaderboardPage() {
                     <Avatar src={user.avatar} size={80} radius="xl" />
                     <div style={{ textAlign: "center" }}>
                       <Text fw={700} size="lg" c={index === 0 ? "yellow.9" : "dark"}>
-                        {user.name}
+                        {user.username}
                       </Text>
                       <Badge
                         variant="filled"
@@ -251,8 +218,8 @@ export default function LeaderboardPage() {
                     <Table.Tr
                       key={user.id}
                       style={{
-                        backgroundColor: user.name === "You" ? "#fef2f2" : undefined,
-                        fontWeight: user.name === "You" ? 600 : undefined,
+                        backgroundColor: user.username === "You" ? "#fef2f2" : undefined,
+                        fontWeight: user.username === "You" ? 600 : undefined,
                       }}
                     >
                       <Table.Td>
@@ -261,7 +228,7 @@ export default function LeaderboardPage() {
                       <Table.Td>
                         <Group gap="sm">
                           <Avatar src={user.avatar} size={32} radius="xl" />
-                          <Text fw={user.name === "You" ? 700 : 500}>{user.name}</Text>
+                          <Text fw={user.username === "You" ? 700 : 500}>{user.username}</Text>
                         </Group>
                       </Table.Td>
                       <Table.Td>
@@ -393,3 +360,4 @@ export default function LeaderboardPage() {
     </Container>
   )
 }
+

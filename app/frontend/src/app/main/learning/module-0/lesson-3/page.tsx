@@ -184,9 +184,10 @@ function QuickTapGame({ numbers, onDone }) {
           </Text>
           <Group justify="center">
             <Button onClick={handleRestart}>Retry</Button>
-            <Button color="green" onClick={onDone(score)}>
+            <Button color="green" onClick={() => onDone(score)}>
               Continue
             </Button>
+
           </Group>
         </>
       )}

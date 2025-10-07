@@ -65,9 +65,6 @@ export default function ASLHomePage() {
                             <Button size="lg" color="red.6" leftSection={<IconPlayerPlay size={20} />}>
                                 Continue Learning
                             </Button>
-                            <Button size="lg" variant="outline" color="red.6" leftSection={<IconTarget size={20} />}>
-                                Take Daily Challenge
-                            </Button>
                         </Group>
                     </Stack>
                 </Center>

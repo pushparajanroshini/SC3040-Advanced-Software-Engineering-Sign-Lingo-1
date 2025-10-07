@@ -56,11 +56,18 @@ async function addLessonScore(userId: string, points: number) {
 
 /* ---------- LESSON DATA ---------- */
 const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
+
 const ASSETS = letters.reduce((acc, l) => {
   acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
   return acc;
 }, {});
 
+/* potential fix to error
+const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
+  return acc;
+}, {} as Record<string, { img: string }>);
+*/
 /* ---------- UTILITIES ---------- */
 function shuffle(arr) {
   const a = arr.slice();

@@ -123,9 +123,9 @@ export default function LearningCornerPage() {
         }
 
         const stars =
-            score >= 9 ? 3 :
-            score >= 5 ? 2 :
-            score >= 1 ? 1 : 0;
+            score >= 15 ? 3 :
+            score >= 10 ? 2 :
+            score >= 5 ? 1 : 0;
 
         return { ...lesson, status, stars };
     });

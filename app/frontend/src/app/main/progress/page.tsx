@@ -29,12 +29,58 @@ import { TypeAnimation } from "react-type-animation";
 import { Nunito } from 'next/font/google'
 import Link from "next/link";
 
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
 const nunito = Nunito({
     subsets: ['latin'],
     weight: ['700'],
 })
 
 export default function ASLHomePage() {
+    const [lessonsCompleted, setLessonsCompleted] = useState(0);
+    const [totalLessons, setTotalLessons] = useState(0);
+    const [userId, setUserId] = useState<string | null>(null);
+
+    // fetch current user
+    useEffect(() => {
+        (async () => {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error) {
+            console.error("Error fetching user:", error);
+            return;
+        }
+        if (user) setUserId(user.id);
+        })();
+    }, []);
+
+    // fetch user lessons
+    useEffect(() => {
+        if (!userId) return;
+        (async () => {
+        const { data, error } = await supabase
+            .from("users")
+            .select("lessons")
+            .eq("id", userId)
+            .single();
+
+        if (error) {
+            console.error("Error fetching lessons:", error);
+        } else if (data) {
+            setLessonsCompleted(data.lessons ?? 0);
+            setTotalLessons(3);
+        }
+        })();
+    }, [userId]);
+
+    const progressPercent =
+        totalLessons > 0 ? (lessonsCompleted / totalLessons) * 100 : 0;
+    
     return (
         <div>
             <Tabs defaultValue="progress" orientation="horizontal">
@@ -81,19 +127,13 @@ export default function ASLHomePage() {
                                     <Text fw={600}>Your Progress</Text>
                                 </Group>
                                 <Stack gap="md">
-                                    <Box>
-                                        <Group justify="space-between" mb="xs">
-                                            <Text size="sm">Overall Progress</Text>
-                                            <Text size="sm">68%</Text>
-                                        </Group>
-                                        <Progress value={68} color="red.6" />
-                                    </Box>
+                                    <Progress value={progressPercent} color="red.6" mb="md" />
                                     <Grid>
                                         <Grid.Col span={6}>
                                             <Center>
                                                 <Stack align="center" gap={0}>
                                                     <Text size="2rem" fw={700} c="red.6">
-                                                        24
+                                                        {lessonsCompleted}/3
                                                     </Text>
                                                     <Text size="sm" c="dimmed">
                                                         Lessons

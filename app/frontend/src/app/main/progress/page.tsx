@@ -147,7 +147,7 @@ export default function ASLHomePage() {
                                             <Center>
                                                 <Stack align="center" gap={0}>
                                                     <Text size="2rem" fw={700} c="orange.8">
-                                                        {badges}
+                                                        {badges}/1
                                                     </Text>
                                                     <Text size="sm" c="dimmed">
                                                         Badges

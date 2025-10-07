@@ -312,25 +312,90 @@ if (stage === "camera")
     return <CameraRecap
             letters={["T","U","V","W","X","Y","Z"]}
             onDone={(score) => {
-              setCameraScore(score);
+              setCameraScore(score*3);
               setStage("done");
             }}
           />;
 
 
-  if (stage === "done")
+  if (stage === "done"){
+    const totalScore = dragDropScore + cameraScore;
+
+    // ⭐ Determine star rating
+    const stars =
+      totalScore >= 15 ? 3 :
+      totalScore >= 10 ? 2 :
+      totalScore >= 5 ? 1 : 0;
+
+    // Create star icons (🟡 = earned, ⚫ = not earned)
+    const starIcons = [...Array(3)].map((_, i) => (
+      <span
+        key={i}
+        style={{
+          fontSize: "28px",
+          margin: "0 4px",
+          color: i < stars ? "#FFD700" : "#ccc",
+        }}
+      >
+        ★
+      </span>
+    ));
+
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
           <Title order={2} mb="md">Lesson 2 Complete 🎉</Title>
           <Text mb="md">You’ve finished learning and both recap games!</Text>
+
+          <Card
+            withBorder
+            shadow="sm"
+            radius="md"
+            p="lg"
+            mb="lg"
+            style={{ maxWidth: 400, margin: "0 auto" }}
+          >
+            {/* ✅ Show scores here */}
+            <Text fw={600} mb="xs">
+              Results Summary
+            </Text>
+            <Text>🧩 Drag & Drop Game: {dragDropScore}/5 points</Text>
+            <Text>📷 SignSnap Game: {cameraScore}/15 points</Text>
+            <Text fw={700} mt="sm" c="green">
+              Total Score: {dragDropScore + cameraScore} points
+            </Text>
+
+            <div style={{ marginTop: "1rem" }}>
+              <Text fw={600} mb="xs">Stars Earned</Text>
+              <div>{starIcons}</div>
+
+              <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐⭐</Text>
+                  <Text size="sm" c="dimmed">15 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐</Text>
+                  <Text size="sm" c="dimmed">10 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
+                  <Text size="sm" c="dimmed">5 or more points</Text>
+                </div>
+              </div>  
+
+            </div>
+
+
+          </Card>
+
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
             <Button color="green">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
     );
-
+  }
   return (
     <Container size="xl" py="xl">
       {/* Header */}

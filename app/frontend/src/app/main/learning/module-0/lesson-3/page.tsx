@@ -11,6 +11,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+
 /* ---------- DATA ---------- */
 const numbers = Array.from({ length: 20 }, (_, i) => (i + 1).toString());
 const ASSETS = numbers.map((n) => ({
@@ -193,6 +194,7 @@ function QuickTapGame({ numbers, onDone }) {
 export default function Lesson3Page() {
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState("learn"); // learn → game → done
+  const [gameScore, setGameScore] = useState(0);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [scoreUpdated, setScoreUpdated] = useState(false);
@@ -210,6 +212,7 @@ export default function Lesson3Page() {
 
   // Update score once game done
   const handleGameDone = (score: number) => {
+    setGameScore(score); // store the score
     setStage("done");
     if (userId && !scoreUpdated) {
       addLessonScore(userId, score);
@@ -222,19 +225,83 @@ export default function Lesson3Page() {
 
   if (stage === "game") return <QuickTapGame numbers={numbers} onDone={handleGameDone} />;
 
-  if (stage === "done")
+  if (stage === "done"){
+    const totalScore = gameScore;
+
+    // ⭐ Determine star rating
+    const stars =
+      totalScore >= 15 ? 3 :
+      totalScore >= 10 ? 2 :
+      totalScore >= 5 ? 1 : 0;
+
+    // Create star icons (🟡 = earned, ⚫ = not earned)
+    const starIcons = [...Array(3)].map((_, i) => (
+      <span
+        key={i}
+        style={{
+          fontSize: "28px",
+          margin: "0 4px",
+          color: i < stars ? "#FFD700" : "#ccc",
+        }}
+      >
+        ★
+      </span>
+    ));
+  
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
           <Title order={2} mb="md">Lesson 3 Complete 🎉</Title>
           <Text mb="md">You’ve finished learning and completed the Quick Tap Challenge!</Text>
+
+          <Card
+            withBorder
+            shadow="sm"
+            radius="md"
+            p="lg"
+            mb="lg"
+            style={{ maxWidth: 400, margin: "0 auto" }}
+          >
+            {/* ✅ Show scores here */}
+            <Text fw={600} mb="xs">
+              Results Summary
+            </Text>
+            <Text>🧩 Matching Game: {gameScore} points</Text>
+            <Text fw={700} mt="sm" c="green">
+              Total Score: {gameScore} points
+            </Text>
+
+            <div style={{ marginTop: "1rem" }}>
+              <Text fw={600} mb="xs">Stars Earned</Text>
+              <div>{starIcons}</div>
+
+              <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐⭐</Text>
+                  <Text size="sm" c="dimmed">15 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐</Text>
+                  <Text size="sm" c="dimmed">10 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
+                  <Text size="sm" c="dimmed">5 or more points</Text>
+                </div>
+              </div>  
+
+            </div>
+
+
+          </Card>
+
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
             <Button color="green">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
     );
-
+  }
   // ---------- LESSON CONTENT ----------
   return (
     <Container size="lg" py="xl">

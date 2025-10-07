@@ -54,9 +54,9 @@ interface Lesson {
 }
 
 const LearningPath: Lesson[] = [
-    { id: 1, title: "ASL Alphabets 1", description: "Master the 26 letters of the ASL alphabet", type: "lesson", progress: 100, lessons: 5, games: 3, tests: 1, stars: 3, icon: IconBook, path: "/main/learning/module-0/lesson-1" },
-    { id: 2, title: "ASL Alphabets 2", description: "Master the 26 letters of the ASL alphabet", type: "lesson", progress: 100, lessons: 5, games: 3, tests: 1, stars: 3, icon: IconBook, path: "/main/learning/module-0/lesson-2" },
-    { id: 3, title: "Numbers 1-20", description: "Count from 1 to 20 in ASL", type: "lesson", progress: 60, lessons: 3, games: 2, tests: 1, stars: 2, icon: IconBook, path: "/main/learning/module-0/lesson-3" },
+    { id: 1, title: "ASL Alphabets 1", description: "Master the 26 letters of the ASL alphabet", type: "lesson", progress: 100, lessons: 1, games: 2, tests: 0, stars: 3, icon: IconBook, path: "/main/learning/module-0/lesson-1" },
+    { id: 2, title: "ASL Alphabets 2", description: "Master the 26 letters of the ASL alphabet", type: "lesson", progress: 100, lessons: 1, games: 2, tests: 1, stars: 3, icon: IconBook, path: "/main/learning/module-0/lesson-2" },
+    { id: 3, title: "Numbers 1-20", description: "Count from 1 to 20 in ASL", type: "lesson", progress: 60, lessons: 1, games: 1, tests: 1, stars: 3, icon: IconBook, path: "/main/learning/module-0/lesson-3" },
     { id: 4, title: "Basic Greetings", description: "Learn essential greeting signs", type: "lesson", progress: 100, lessons: 4, games: 2, tests: 1, stars: 3, icon: IconBook, path: "/main/learning/module-1/lesson-1" },
     { id: 5, title: "Family Signs", description: "Signs for family members", type: "lesson", progress: 0, lessons: 6, games: 4, tests: 1, stars: 0, icon: IconBook, path: "/main/learning/module-1/lesson-2" },
     { id: 6, title: "Colors & Shapes", description: "Express colors and basic shapes", type: "lesson", progress: 0, lessons: 5, games: 3, tests: 1, stars: 0, icon: IconBook, path: "/main/learning/module-2/lesson-1" },

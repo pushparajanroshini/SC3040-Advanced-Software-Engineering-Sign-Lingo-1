@@ -27,6 +27,7 @@ import {
 } from "@tabler/icons-react"
 import { TypeAnimation } from "react-type-animation";
 import { Nunito } from 'next/font/google'
+import Link from "next/link";
 
 const nunito = Nunito({
     subsets: ['latin'],
@@ -62,9 +63,11 @@ export default function ASLHomePage() {
                             practice.
                         </Text>
                         <Group gap="md">
-                            <Button size="lg" color="red.6" leftSection={<IconPlayerPlay size={20} />}>
+                            <Link href="/main/learning" passHref style={{ textDecoration: "none" }}>
+                                <Button size="lg" color="red.6" leftSection={<IconPlayerPlay size={20} />}>
                                 Continue Learning
-                            </Button>
+                                </Button>
+                            </Link>
                         </Group>
                     </Stack>
                 </Center>

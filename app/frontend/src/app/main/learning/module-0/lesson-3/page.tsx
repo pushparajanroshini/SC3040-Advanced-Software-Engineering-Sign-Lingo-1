@@ -29,6 +29,28 @@ function shuffle(arr) {
   return a;
 }
 
+// Only updates m0l3p (progress)
+async function updateLessonProgress(userId: string, progressStep: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("m0l3p")
+    .eq("id", userId)
+    .single();
+
+  if (fetchError) return console.error("Error fetching progress:", fetchError);
+
+  const currentProgress = userData.m0l3p ?? 0;
+  const newProgress = Math.max(currentProgress, progressStep); // never go backward
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ m0l3p: newProgress })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating progress:", updateError);
+  else console.log("Progress updated:", data);
+}
 
 // Add lesson score to Supabase
 async function addLessonScore(userId: string, points: number) {
@@ -216,11 +238,15 @@ export default function Lesson3Page() {
   }, []);
 
   // Update score once game done
-  const handleGameDone = (score: number) => {
+  const handleGameDone = async (score: number) => {
     setGameScore(score); // store the score
     setStage("done");
     if (userId && !scoreUpdated) {
-      addLessonScore(userId, score);
+      // Update score
+      await addLessonScore(userId, score);
+
+      // ✅ Update lesson progress
+      await updateLessonProgress(userId, 2);
       setScoreUpdated(true);
     }
   };
@@ -328,7 +354,13 @@ export default function Lesson3Page() {
           {index < ASSETS.length - 1 ? (
             <Button onClick={next} variant="filled" style={{ backgroundColor: "var(--color-primary)" }}>Next</Button>
           ) : (
-            <Button variant="filled" color="green" onClick={() => setStage("game")}>Start Game</Button>
+            // After finishing learning pages
+                        <Button color="green" onClick={async () => {
+                          setStage("game");
+                          if (userId) await updateLessonProgress(userId, 1); // learning done
+                        }}>
+                          Start Games
+                        </Button>
           )}
         </Group>
 

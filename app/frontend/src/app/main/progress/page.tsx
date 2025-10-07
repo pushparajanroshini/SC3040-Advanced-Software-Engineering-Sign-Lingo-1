@@ -45,6 +45,7 @@ const nunito = Nunito({
 export default function ASLHomePage() {
     const [lessonsCompleted, setLessonsCompleted] = useState(0);
     const [totalLessons, setTotalLessons] = useState(0);
+    const [badges, setBadges] = useState(0);
     const [userId, setUserId] = useState<string | null>(null);
 
     // fetch current user
@@ -65,7 +66,7 @@ export default function ASLHomePage() {
         (async () => {
         const { data, error } = await supabase
             .from("users")
-            .select("lessons")
+            .select("lessons, badges")
             .eq("id", userId)
             .single();
 
@@ -73,6 +74,7 @@ export default function ASLHomePage() {
             console.error("Error fetching lessons:", error);
         } else if (data) {
             setLessonsCompleted(data.lessons ?? 0);
+            setBadges(data.badges ?? 0);
             setTotalLessons(3);
         }
         })();
@@ -145,7 +147,7 @@ export default function ASLHomePage() {
                                             <Center>
                                                 <Stack align="center" gap={0}>
                                                     <Text size="2rem" fw={700} c="orange.8">
-                                                        12
+                                                        {badges}
                                                     </Text>
                                                     <Text size="sm" c="dimmed">
                                                         Badges

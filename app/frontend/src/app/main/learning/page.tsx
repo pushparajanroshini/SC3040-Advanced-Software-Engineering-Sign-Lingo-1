@@ -64,7 +64,7 @@ function showCenteredNotification() {
 
   // Show Mantine notification (centered, persistent)
   const id = notifications.show({
-    title: "🏅 Badge Earned!",
+    title: "🏅 Module 0 Badge Earned!",
     message:
       "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
     color: "teal",

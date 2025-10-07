@@ -30,13 +30,65 @@ import {
     IconDeviceGamepad
 } from "@tabler/icons-react"
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { notifications } from "@mantine/notifications";
+
+
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
+
+/**
+ * Displays a centered notification with overlay,
+ * manual close (X only), and smooth fade-in.
+ */
+function showCenteredNotification() {
+  // Create overlay background
+  const overlay = document.createElement("div");
+  overlay.style.position = "fixed";
+  overlay.style.top = "0";
+  overlay.style.left = "0";
+  overlay.style.width = "100%";
+  overlay.style.height = "100%";
+  overlay.style.background = "rgba(0, 0, 0, 0.3)";
+  overlay.style.zIndex = "999";
+  overlay.style.opacity = "0";
+  overlay.style.transition = "opacity 0.3s ease";
+  document.body.appendChild(overlay);
+
+  // Fade in overlay
+  requestAnimationFrame(() => (overlay.style.opacity = "1"));
+
+  // Show Mantine notification (centered, persistent)
+  const id = notifications.show({
+    title: "🏅 Badge Earned!",
+    message:
+      "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
+    color: "teal",
+    icon: <IconTrophy size={20} />,
+    autoClose: false, // stay open until X pressed
+    withCloseButton: true,
+    styles: {
+      root: {
+        position: "fixed",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        zIndex: 1000,
+        maxWidth: "400px",
+        boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+        transition: "opacity 0.3s ease",
+      },
+    },
+    onClose: () => {
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 300); // fade out overlay
+    },
+  });
+}
 
 interface Lesson {
     id: number;
@@ -71,15 +123,20 @@ const achievements = [
 
 export default function LearningCornerPage() {
     const [lessonScores, setLessonScores] = useState<Record<string, number>>({});
+    const hasRun = useRef(false);
 
     useEffect(() => {
+
         const fetchLessonScores = async () => {
+            if (hasRun.current) return; // ✅ prevent double-run in dev
+            hasRun.current = true;
+
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) return;
 
             const { data, error } = await supabase
                 .from("users")
-                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1")
+                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1, badge1")
                 .eq("id", user.id)
                 .single();
 
@@ -88,16 +145,56 @@ export default function LearningCornerPage() {
                 return;
             }
 
-            setLessonScores({
+            const scores = {
                 m0l1: data?.m0l1 ?? 0,
                 m0l2: data?.m0l2 ?? 0,
                 m0l3: data?.m0l3 ?? 0,
                 m1l1: data?.m1l1 ?? 0,
                 m1l2: data?.m1l2 ?? 0,
                 m2l1: data?.m2l1 ?? 0,
-            });
+            };
+            setLessonScores(scores);
+
+            // Compute total stars for Module 0
+            const totalStars = Object.values(scores).reduce((sum, s) => sum + s, 0);
+
+            // If badge is 0 and totalStars >= 9, update badge to 1
+            if ((data?.badge1 ?? 0) === 0 && totalStars >= 9) {
+                const { error: updateError } = await supabase
+                    .from("users")
+                    .update({ badge1: 1 })
+                    .eq("id", user.id);
+
+                if (updateError) console.error("Error updating badge:", updateError);
+                else {
+                    console.log("Badge updated to 1!");
+                    showCenteredNotification();
+
+                    /*
+                    notifications.show({
+                    title: "🏅 Module 0 Badge Earned!",
+                    message: "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
+                    color: "teal",
+                    icon: <IconTrophy size={20} />,
+                    autoClose: false, // 🔹 stays until user closes manually
+                    withCloseButton: true, // 🔹 adds the X button
+                    style: {
+                        position: "fixed",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -50%)",
+                        zIndex: 1000, // ensures it’s above everything
+                        width: "auto",
+                        maxWidth: "400px",
+                    },
+                    });*/
+
+                }
+            }
+
         };
 
+        
         fetchLessonScores();
     }, []);
 

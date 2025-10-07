@@ -136,7 +136,7 @@ export default function LearningCornerPage() {
 
             const { data, error } = await supabase
                 .from("users")
-                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1, badge1, badges")
+                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1, badge1, badges, m0l1p")
                 .eq("id", user.id)
                 .single();
 
@@ -152,6 +152,7 @@ export default function LearningCornerPage() {
                 m1l1: data?.m1l1 ?? 0,
                 m1l2: data?.m1l2 ?? 0,
                 m2l1: data?.m2l1 ?? 0,
+                m0l1p: data?.m0l1p ?? 0, // ✅ new
             };
             setLessonScores(scores);
 
@@ -323,7 +324,7 @@ export default function LearningCornerPage() {
                                                         <Badge variant="light" leftSection={<IconCertificate size={12} />} style={{ backgroundColor: "var(--mantine-color-gray-5)", color: "white" }}>{item.tests} Test</Badge>
                                                     </Group>
 
-                                                    <Progress value={item.progress} mb="md" color="var(--color-primary)" size="lg" />
+                                                    <Progress value={item.id === 1 ? ((lessonScores.m0l1p ?? 0) / 3) * 100 : item.progress} mb="md" color="var(--color-primary)" size="lg" />
 
                                                     <Group>
                                                         {item.status === "completed" ? (

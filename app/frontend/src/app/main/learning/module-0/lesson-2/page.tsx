@@ -364,7 +364,7 @@ if (stage === "camera")
               Results Summary
             </Text>
             <Text>🧩 Drag & Drop Game: {dragDropScore}/5 points</Text>
-            <Text>📷 SignSnap Game: {cameraScore}/21 points</Text>
+            <Text>📷 SignSnap Game: {cameraScore}/15 points</Text>
             <Text fw={700} mt="sm" c="green">
               Total Score: {dragDropScore + cameraScore} points
             </Text>

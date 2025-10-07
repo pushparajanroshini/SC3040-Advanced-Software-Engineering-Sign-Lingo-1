@@ -25,7 +25,7 @@ const supabase = createClient(
 async function addLessonScore(userId: string, points: number) {
   const { data: userData, error: fetchError } = await supabase
     .from("users")
-    .select("score, m0l1")
+    .select("score, m0l1, lessons")
     .eq("id", userId)
     .single();
 
@@ -36,6 +36,7 @@ async function addLessonScore(userId: string, points: number) {
 
   const totalScore = userData.score ?? 0;
   const lessonScore = userData.m0l1 ?? 0;
+  const lessonCount = userData.lessons ?? 0;
 
    // First-time attempt only adds to total score
   const isFirstAttempt = lessonScore === 0;
@@ -44,9 +45,12 @@ async function addLessonScore(userId: string, points: number) {
   // Always update lesson score if it's higher
   const newLessonScore = Math.max(lessonScore, points);
 
+  // Increment lesson counter only if first non-zero score
+  const incrementLesson = isFirstAttempt && points > 0 ? lessonCount + 1 : lessonCount;
+
   const { data, error: updateError } = await supabase
     .from("users")
-    .update({ score: newTotalScore, m0l1: newLessonScore })
+    .update({ score: newTotalScore, m0l1: newLessonScore, lessons: incrementLesson })
     .eq("id", userId)
     .select();
 

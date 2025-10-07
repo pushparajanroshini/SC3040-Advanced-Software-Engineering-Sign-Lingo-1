@@ -21,6 +21,29 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+// Only updates m0l1p (progress)
+async function updateLessonProgress(userId: string, progressStep: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("m0l1p")
+    .eq("id", userId)
+    .single();
+
+  if (fetchError) return console.error("Error fetching progress:", fetchError);
+
+  const currentProgress = userData.m0l1p ?? 0;
+  const newProgress = Math.max(currentProgress, progressStep); // never go backward
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ m0l1p: newProgress })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating progress:", updateError);
+  else console.log("Progress updated:", data);
+}
+
 // ----------------- SAFE SCORE UPDATE -----------------
 async function addLessonScore(userId: string, points: number) {
   const { data: userData, error: fetchError } = await supabase
@@ -47,6 +70,7 @@ async function addLessonScore(userId: string, points: number) {
 
   // Increment lesson counter only if first non-zero score
   const incrementLesson = isFirstAttempt && points > 0 ? lessonCount + 1 : lessonCount;
+
 
   const { data, error: updateError } = await supabase
     .from("users")
@@ -407,19 +431,24 @@ export default function Lesson1Page() {
   if (stage === "dragdrop")
     return <DragDropGame 
               letters={["A","B","C","D","E"]} 
-              onDone={(score) => {
-                  setDragDropScore(score);
-                  setStage("camera");
-              }} />;
+              onDone={async (score:number) => {
+              setDragDropScore(score);
+              setStage("camera");
+              if (userId) await updateLessonProgress(userId, 2); // first game done
+          }}  />;
 
   // When CameraRecap finishes
   if (stage === "camera")
     return <CameraRecap 
               letters={["F","G","H","I","J"]} 
-              onDone={(score) => {
-                  setCameraScore(score*3);
-                  setStage("done");
-              }} />;
+              onDone={async (score: number) => { // <-- async added
+                setCameraScore(score*3);
+                setStage("done");
+                if (userId) {
+                  await updateLessonProgress(userId, 3); // final stage done
+                  await addLessonScore(userId, dragDropScore + score*3); // total score updated only now
+                }
+            }} />;
 
   
   if (stage === "done") {
@@ -580,7 +609,11 @@ export default function Lesson1Page() {
           {index < letters.length - 1 ? (
             <Button onClick={next}>Next</Button>
           ) : (
-            <Button color="green" onClick={() => setStage("dragdrop")}>
+            // After finishing learning pages
+            <Button color="green" onClick={async () => {
+              setStage("dragdrop");
+              if (userId) await updateLessonProgress(userId, 1); // learning done
+            }}>
               Start Games
             </Button>
           )}

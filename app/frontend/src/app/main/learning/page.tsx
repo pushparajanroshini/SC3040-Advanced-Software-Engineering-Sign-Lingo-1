@@ -155,8 +155,14 @@ export default function LearningCornerPage() {
             };
             setLessonScores(scores);
 
-            // Compute total stars for Module 0
-            const totalStars = Object.values(scores).reduce((sum, s) => sum + s, 0);
+            // Convert scores to stars first
+            const totalStars = Object.values(scores).reduce((sum, s) => {
+            const stars =
+                s >= 15 ? 3 :
+                s >= 10 ? 2 :
+                s >= 5 ? 1 : 0;
+            return sum + stars;
+            }, 0);
 
             // If badge is 0 and totalStars >= 9, update badge to 1
             if ((data?.badge1 ?? 0) === 0 && totalStars >= 9) {

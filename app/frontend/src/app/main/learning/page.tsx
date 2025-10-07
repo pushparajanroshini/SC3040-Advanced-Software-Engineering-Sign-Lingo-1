@@ -136,7 +136,7 @@ export default function LearningCornerPage() {
 
             const { data, error } = await supabase
                 .from("users")
-                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1, badge1")
+                .select("m0l1, m0l2, m0l3, m1l1, m1l2, m2l1, badge1, badges")
                 .eq("id", user.id)
                 .single();
 
@@ -160,14 +160,17 @@ export default function LearningCornerPage() {
 
             // If badge is 0 and totalStars >= 9, update badge to 1
             if ((data?.badge1 ?? 0) === 0 && totalStars >= 9) {
+                // Increment badges count + set badge1 = 1
+                const newBadgesCount = (data?.badges ?? 0) + 1;
+
                 const { error: updateError } = await supabase
                     .from("users")
-                    .update({ badge1: 1 })
+                    .update({ badge1: 1, badges: newBadgesCount })
                     .eq("id", user.id);
 
                 if (updateError) console.error("Error updating badge:", updateError);
                 else {
-                    console.log("Badge updated to 1!");
+                    console.log("Badge updated to 1, badges count incremented!");
                     showCenteredNotification();
 
                     /*

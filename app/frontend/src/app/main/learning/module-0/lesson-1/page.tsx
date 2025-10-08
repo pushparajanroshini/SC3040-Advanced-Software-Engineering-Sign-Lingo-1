@@ -319,6 +319,8 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
   const [isWebcamActive, setIsWebcamActive] = useState(false);
   const [isWebcamLoading, setIsWebcamLoading] = useState(false);
   const [showWebcamPreview, setShowWebcamPreview] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(0);
+
   
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -336,6 +338,22 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       stopWebcam();
     };
   }, []);
+
+  // for progress bar for analysis on sign
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isAnalyzing) {
+      setElapsedTime(0); // reset when starting
+      timer = setInterval(() => {
+        setElapsedTime(prev => prev + 1);
+      }, 1000);
+    } else {
+      setElapsedTime(0);
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [isAnalyzing]);
 
   const handleEnableWebcam = async () => {
     console.log("Starting webcam...");
@@ -860,17 +878,21 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
               )}
 
               {isAnalyzing && (
-                <Stack align="center" spacing="xs" style={{ padding: '1rem' }}>
+                <Stack spacing="xs" style={{ padding: '1rem', width: '100%' }}>
                   <Progress 
                     size="md" 
                     radius="xl" 
                     color="blue" 
-                    value={50} // Optional: animate it later if needed
+                    value={Math.min(100, elapsedTime * 5)} // fills over ~20 seconds
                     animated 
                     style={{ width: '100%' }}
                   />
-                  <Text size="sm" c="dimmed">Analyzing your ASL sign...</Text>
-                  <Text size="xs" c="dimmed">This may take a few seconds</Text>
+                  <Text size="sm" c="dimmed" ta="center">
+                    Analyzing your ASL sign...
+                  </Text>
+                  <Text size="xs" c="dimmed" ta="center">
+                    {elapsedTime}s elapsed • This may take up to 20 seconds
+                  </Text>
                 </Stack>
               )}
 
@@ -926,7 +948,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
                 <Stack align="center" spacing="xs" style={{ padding: '1rem', minHeight: 200 }}>
                   <Text size="lg" c="dimmed">No analysis yet</Text>
                   <Text size="sm" c="dimmed" ta="center">
-                    Capture or upload an image of an ASL sign and click "Analyze ASL Sign" to get started.
+                    Capture or upload an image of the mentioned ASL sign and click "Analyze ASL Sign" to get started.
                   </Text>
                 </Stack>
               )}
@@ -983,6 +1005,8 @@ export default function Lesson1Page() {
   const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
 
+
+ 
 
   // When DragDrop finishes
   if (stage === "dragdrop")

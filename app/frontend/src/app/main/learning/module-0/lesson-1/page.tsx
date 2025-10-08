@@ -1,15 +1,10 @@
 "use client";
 
-import { Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box } from "@mantine/core";
+import { Container,Progress,ThemeIcon,Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box } from "@mantine/core";
 import { IconVideo, IconUpload, IconVolume, IconCamera, IconCheck, IconX, IconPhoto } from "@tabler/icons-react";
 import { createClient } from "@supabase/supabase-js"; //subaj
 import { apiClient } from "@/lib/api";
 import { useState, useRef, useEffect, useMemo } from "react"
-import {
-  Container,
-  Progress,
-  ThemeIcon,
-} from "@mantine/core";
 import Link from "next/link";
 import { IconHeart } from "@tabler/icons-react";
 

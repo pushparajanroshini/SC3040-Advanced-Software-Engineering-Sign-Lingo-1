@@ -1,16 +1,30 @@
 import os
+from pathlib import Path
 from openai import OpenAI
 from dotenv import load_dotenv
 import gradio as gr
 
-# Load environment variables
-load_dotenv('api_key.env')
-open_router_key = os.getenv("OPENROUTER_API_KEY")
+# Load environment variables reliably (works regardless of working directory)
+current_dir = Path(__file__).resolve().parent
+env_path = current_dir / "api_key.env"
+load_dotenv(dotenv_path=env_path)
+
+# Prefer OPENROUTER_API_KEY; fallback to OPENAI_API_KEY if provided
+open_router_key = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY")
+
+if not open_router_key:
+    raise RuntimeError(
+        "Missing API key. Set OPENROUTER_API_KEY in api_key.env or environment."
+    )
 
 # Initialize client
 client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
     api_key=open_router_key,
+    default_headers={
+        # Optional but recommended by OpenRouter for rate-limit fairness/analytics
+        "HTTP-Referer": "http://localhost",  # set to your site URL if deployed
+        "X-Title": "ASL Vision Model Interface",
+    },
 )
 
 def analyze_image(image, letter_range):
@@ -20,11 +34,15 @@ def analyze_image(image, letter_range):
     
     # set prompt based on letter range selection
     if letter_range == "A-N":
-        eligible_letters = "A, I, L, F, K"
+        eligible_letters = "A to N,"
     else:  # O-Z
-        eligible_letters = "W, O, R, X, N"
+        eligible_letters = "O to Z,"
 
-    prompt = f"Between letters {eligible_letters} what ASL handsign is this? Give marks (1-3; 3 being the best and 1 being the worst) on the accuracy of the sign. Answer in the format: Letter identified - Accuracy Score. Explain briefly in one line"
+    prompt = f"Between the letters {eligible_letters} what ASL handsign is in this image? Isolate only the hand and thumb and ignore orientation of the sign and analyze. \
+    `           Your Sign Looks Like: [Letter] \
+                Score: [1–3] ⭐️ (3 = great match, 1 = needs more practice) \
+                Feedback: [Short, friendly note on what’s right or off - e.g., finger position, thumb placement, or hand shape.] \
+                If you are not confident, then also give the second most confident letter you think it is."
 
     # convert Gradio image (PIL Image) to base64 for OpenRouter
     import base64
@@ -36,7 +54,8 @@ def analyze_image(image, letter_range):
 
     # Send request to OpenRouter
     completion = client.chat.completions.create(
-        model="qwen/qwen2.5-vl-72b-instruct:free",
+        # Use a valid OpenRouter model id for Qwen 2.5 Vision Instruct
+        model="gpt-5-mini-2025-08-07",
         messages=[
             {
                 "role": "user",

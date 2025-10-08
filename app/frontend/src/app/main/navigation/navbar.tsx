@@ -38,16 +38,24 @@ export function Navbar() {
   // Update active state based on current pathname
   useEffect(() => {
     const pathToLabel: { [key: string]: string } = {
-      '/main': 'Home',
       '/main/progress': 'Progress Dashboard',
       '/main/leader': 'Leader Dashboard',
       '/main/learning': 'Learning Corner',
       '/main/etiquette': 'Basics & Etiquette',
       '/main/playground': 'Playground',
-      '/main/account': 'Account'
+      '/main/account': 'Account',
+      '/main': 'Home',
     };
-    
-    const currentLabel = pathToLabel[pathname] || 'Progress Dashboard';
+
+    // const currentLabel = pathToLabel[pathname] || 'Progress Dashboard';
+
+    const matched = Object.keys(pathToLabel).find((path) =>
+      pathname.startsWith(path)
+    );
+    console.log("PATH: ", matched)
+
+    const currentLabel = matched ? pathToLabel[matched] : 'Progress Dashboard';
+
     setActive(currentLabel);
   }, [pathname]);
 
@@ -92,8 +100,8 @@ export function Navbar() {
       </div>
 
       <div className={classes.footer}>
-        <Link 
-          href="/main/account" 
+        <Link
+          href="/main/account"
           className={classes.link}
           data-active={active === 'Account' || undefined}
           onClick={() => setActive('Account')}
@@ -102,9 +110,9 @@ export function Navbar() {
           <span>Account</span>
         </Link>
 
-        <button 
-          className={classes.link} 
-          onClick={handleLogout} 
+        <button
+          className={classes.link}
+          onClick={handleLogout}
           style={{ background: 'none', border: 'none', cursor: 'pointer' }}
           data-active={active === 'Logout' || undefined}
         >

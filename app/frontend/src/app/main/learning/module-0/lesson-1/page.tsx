@@ -61,7 +61,7 @@ async function addLessonScore(userId: string, points: number) {
   const lessonScore = userData.m0l1 ?? 0;
   const lessonCount = userData.lessons ?? 0;
 
-   // First-time attempt only adds to total score
+  // First-time attempt only adds to total score
   const isFirstAttempt = lessonScore === 0;
   const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
 
@@ -83,7 +83,7 @@ async function addLessonScore(userId: string, points: number) {
 }
 
 /* ---------- LESSON DATA ---------- */
-const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
+const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"];
 
 const ASSETS = letters.reduce((acc, l) => {
   acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
@@ -96,6 +96,7 @@ const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l) => {
   return acc;
 }, {} as Record<string, { img: string }>);
 */
+
 /* ---------- UTILITIES ---------- */
 function shuffle(arr) {
   const a = arr.slice();
@@ -143,6 +144,7 @@ function DragDropGame({ letters, onDone }) {
   };
 
   const allFilled = bins.every((b) => !!b.placed);
+
   const correctMap = useMemo(() => {
     const obj = {};
     bins.forEach((b) => (obj[b.letter] = b.placed === b.letter));
@@ -150,6 +152,7 @@ function DragDropGame({ letters, onDone }) {
   }, [bins]);
 
   const handleCheck = () => setChecked(true);
+
   const handleRetry = () => {
     setChecked(false);
     setBins(letters.map((l) => ({ letter: l })));
@@ -165,7 +168,7 @@ function DragDropGame({ letters, onDone }) {
     <Card mt="xl" p="xl" radius="lg" shadow="md">
       <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
       <Text size="sm" mb="sm">
-        T Drag each sign onto its matching letter. Double-click to remove a card before checking.
+        Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
 
       <div
@@ -174,6 +177,7 @@ function DragDropGame({ letters, onDone }) {
           gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
           gap: "1rem",
           marginBottom: "1rem",
+          paddingTop: 20
         }}
       >
         {bins.map((b) => {
@@ -184,6 +188,7 @@ function DragDropGame({ letters, onDone }) {
                 : "2px solid #dc3545"
               : "2px dashed #ccc"
             : "2px dashed #ccc";
+
           return (
             <div
               key={b.letter}
@@ -199,7 +204,8 @@ function DragDropGame({ letters, onDone }) {
               }}
             >
               <Text fw={600}>{b.letter}</Text>
-              <div style={{ height: "90px", position: "relative" }}>
+
+              <div style={{ height: "180px", position: "relative", overflow: "hidden" }}>
                 {b.placed ? (
                   <>
                     <img
@@ -265,7 +271,7 @@ function DragDropGame({ letters, onDone }) {
             onDragStart={(e) => onDragStart(e, t)}
             style={{
               width: "100px",
-              height: "80px",
+              height: "70px",
               borderRadius: "8px",
               border: "1px solid #ccc",
               cursor: checked ? "not-allowed" : "grab",
@@ -277,7 +283,7 @@ function DragDropGame({ letters, onDone }) {
 
       <Group justify="space-between">
         {!checked ? (
-          <Button onClick={handleCheck} disabled={!allFilled}>
+          <Button color="red" onClick={handleCheck} disabled={!allFilled}>
             Check
           </Button>
         ) : (
@@ -347,6 +353,7 @@ function CameraRecap({ letters, onDone }) {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
           gap: "1rem",
+          paddingTop: 20
         }}
       >
         <div>
@@ -371,6 +378,7 @@ function CameraRecap({ letters, onDone }) {
           </Group>
           {error && <Text c="red" size="sm" mt="xs">{error}</Text>}
         </div>
+
         <div>
           <Text size="sm" mb="xs" c="dimmed">Reference Sign</Text>
           <img
@@ -400,11 +408,11 @@ export default function Lesson1Page() {
   const [userId, setUserId] = useState<string | null>(null);
   const [scoreUpdated, setScoreUpdated] = useState(false);
 
-   // ✅ Declare these BEFORE useEffect
+  // ✅ Declare these BEFORE useEffect
   const [dragDropScore, setDragDropScore] = useState(0);
   const [cameraScore, setCameraScore] = useState(0);
-  
-   // Get user ID from Supabase Auth on page load
+
+  // Get user ID from Supabase Auth on page load
   useEffect(() => {
     (async () => {
       const { data: { user }, error } = await supabase.auth.getUser();
@@ -413,7 +421,7 @@ export default function Lesson1Page() {
     })();
   }, []);
 
-   // update score once when lesson done
+  // update score once when lesson done
   useEffect(() => {
     if (stage === "done" && userId && !scoreUpdated) {
       const totalPoints = dragDropScore + cameraScore; // sum of both games
@@ -429,36 +437,36 @@ export default function Lesson1Page() {
 
   // When DragDrop finishes
   if (stage === "dragdrop")
-    return <DragDropGame 
-              letters={["A","B","C","D","E"]} 
-              onDone={async (score:number) => {
-              setDragDropScore(score);
-              setStage("camera");
-              if (userId) await updateLessonProgress(userId, 2); // first game done
-          }}  />;
+    return <DragDropGame
+      letters={["A", "B", "C", "D", "E"]}
+      onDone={async (score: number) => {
+        setDragDropScore(score);
+        setStage("camera");
+        if (userId) await updateLessonProgress(userId, 2); // first game done
+      }} />;
 
   // When CameraRecap finishes
   if (stage === "camera")
-    return <CameraRecap 
-              letters={["F","G","H","I","J"]} 
-              onDone={async (score: number) => { // <-- async added
-                setCameraScore(score*3);
-                setStage("done");
-                if (userId) {
-                  await updateLessonProgress(userId, 3); // final stage done
-                  await addLessonScore(userId, dragDropScore + score*3); // total score updated only now
-                }
-            }} />;
+    return <CameraRecap
+      letters={["F", "G", "H", "I", "J"]}
+      onDone={async (score: number) => { // <-- async added
+        setCameraScore(score * 3);
+        setStage("done");
+        if (userId) {
+          await updateLessonProgress(userId, 3); // final stage done
+          await addLessonScore(userId, dragDropScore + score * 3); // total score updated only now
+        }
+      }} />;
 
-  
+
   if (stage === "done") {
     const totalScore = dragDropScore + cameraScore;
 
     // ⭐ Determine star rating
     const stars =
       totalScore >= 15 ? 3 :
-      totalScore >= 10 ? 2 :
-      totalScore >= 5 ? 1 : 0;
+        totalScore >= 10 ? 2 :
+          totalScore >= 5 ? 1 : 0;
 
     // Create star icons (🟡 = earned, ⚫ = not earned)
     const starIcons = [...Array(3)].map((_, i) => (
@@ -478,7 +486,7 @@ export default function Lesson1Page() {
       <Container py="xl">
         <Card p="xl" ta="center">
           <Title order={2} mb="md">Lesson 1 Complete 🎉</Title>
-          <Text mb="md">You’ve finished learning and both recap games!</Text>
+          <Text mb="md">You’ve finished your learning and recap games!</Text>
 
           <Card
             withBorder
@@ -515,7 +523,7 @@ export default function Lesson1Page() {
                   <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
                   <Text size="sm" c="dimmed">5 or more points</Text>
                 </div>
-              </div>  
+              </div>
 
             </div>
 
@@ -523,7 +531,7 @@ export default function Lesson1Page() {
           </Card>
 
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
-            <Button color="green">Back to Learning Corner</Button>
+            <Button color="red">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
@@ -543,7 +551,7 @@ export default function Lesson1Page() {
           </Text>
         </div>
         <Link href="/main/learning" style={{ textDecoration: "none" }}>
-          <Button variant="light">← Back to Learning Corner</Button>
+          <Button variant="light" color="red">← Back to Learning Corner</Button>
         </Link>
       </Group>
 
@@ -578,25 +586,57 @@ export default function Lesson1Page() {
           }}
         >
           <div>
-            <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
-            <img
-              src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
-              alt={currentLetter}
-              style={{ borderRadius: "12px", width: "100%" }}
-            />
+            <Text fw={600} mb="xs" ta="center">
+              ASL Sign Image
+            </Text>
+            <div
+              style={{
+                width: "100%",
+                aspectRatio: "16 / 9", // ensures consistent height
+                borderRadius: "12px",
+                overflow: "hidden",
+              }}
+            >
+              <img
+                src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
+                alt={currentLetter}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            </div>
           </div>
+
           <div>
-            <Text fw={600} mb="xs" ta="center">Demonstration Video</Text>
-            <video
-              src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-              controls
-              autoPlay
-              loop
-              muted
-              style={{ borderRadius: "12px", width: "100%" }}
-            />
+            <Text fw={600} mb="xs" ta="center">
+              Demonstration Video
+            </Text>
+            <div
+              style={{
+                width: "100%",
+                aspectRatio: "16 / 9", // same aspect ratio for perfect match
+                borderRadius: "12px",
+                overflow: "hidden",
+              }}
+            >
+              <video
+                src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                controls
+                autoPlay
+                loop
+                muted
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            </div>
           </div>
         </div>
+
 
         {/* Progress Bar */}
         <Progress value={progress} mb="lg" color="var(--color-primary)" size="lg" radius="xl" />

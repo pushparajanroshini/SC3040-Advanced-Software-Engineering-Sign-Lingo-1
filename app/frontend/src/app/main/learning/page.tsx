@@ -37,57 +37,58 @@ import { notifications } from "@mantine/notifications";
 
 
 const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
 /**
  * Displays a centered notification with overlay,
  * manual close (X only), and smooth fade-in.
  */
+
 function showCenteredNotification() {
-  // Create overlay background
-  const overlay = document.createElement("div");
-  overlay.style.position = "fixed";
-  overlay.style.top = "0";
-  overlay.style.left = "0";
-  overlay.style.width = "100%";
-  overlay.style.height = "100%";
-  overlay.style.background = "rgba(0, 0, 0, 0.3)";
-  overlay.style.zIndex = "999";
-  overlay.style.opacity = "0";
-  overlay.style.transition = "opacity 0.3s ease";
-  document.body.appendChild(overlay);
+    // Create overlay background
+    const overlay = document.createElement("div");
+    overlay.style.position = "fixed";
+    overlay.style.top = "0";
+    overlay.style.left = "0";
+    overlay.style.width = "100%";
+    overlay.style.height = "100%";
+    overlay.style.background = "rgba(0, 0, 0, 0.3)";
+    overlay.style.zIndex = "999";
+    overlay.style.opacity = "0";
+    overlay.style.transition = "opacity 0.3s ease";
+    document.body.appendChild(overlay);
 
-  // Fade in overlay
-  requestAnimationFrame(() => (overlay.style.opacity = "1"));
+    // Fade in overlay
+    requestAnimationFrame(() => (overlay.style.opacity = "1"));
 
-  // Show Mantine notification (centered, persistent)
-  const id = notifications.show({
-    title: "🏅 Module 0 Badge Earned!",
-    message:
-      "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
-    color: "teal",
-    icon: <IconTrophy size={20} />,
-    autoClose: false, // stay open until X pressed
-    withCloseButton: true,
-    styles: {
-      root: {
-        position: "fixed",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        zIndex: 1000,
-        maxWidth: "400px",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-        transition: "opacity 0.3s ease",
-      },
-    },
-    onClose: () => {
-      overlay.style.opacity = "0";
-      setTimeout(() => overlay.remove(), 300); // fade out overlay
-    },
-  });
+    // Show Mantine notification (centered, persistent)
+    const id = notifications.show({
+        title: "🏅 Module 0 Badge Earned!",
+        message:
+            "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
+        color: "teal",
+        icon: <IconTrophy size={20} />,
+        autoClose: false, // stay open until X pressed
+        withCloseButton: true,
+        styles: {
+            root: {
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 1000,
+                maxWidth: "400px",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+                transition: "opacity 0.3s ease",
+            },
+        },
+        onClose: () => {
+            overlay.style.opacity = "0";
+            setTimeout(() => overlay.remove(), 300); // fade out overlay
+        },
+    });
 }
 
 interface Lesson {
@@ -160,11 +161,11 @@ export default function LearningCornerPage() {
 
             // Convert scores to stars first
             const totalStars = Object.values(scores).reduce((sum, s) => {
-            const stars =
-                s >= 15 ? 3 :
-                s >= 10 ? 2 :
-                s >= 5 ? 1 : 0;
-            return sum + stars;
+                const stars =
+                    s >= 15 ? 3 :
+                        s >= 10 ? 2 :
+                            s >= 5 ? 1 : 0;
+                return sum + stars;
             }, 0);
 
             // If badge is 0 and totalStars >= 9, update badge to 1
@@ -206,7 +207,7 @@ export default function LearningCornerPage() {
 
         };
 
-        
+
         fetchLessonScores();
     }, []);
 
@@ -233,8 +234,8 @@ export default function LearningCornerPage() {
 
         const stars =
             score >= 15 ? 3 :
-            score >= 10 ? 2 :
-            score >= 5 ? 1 : 0;
+                score >= 10 ? 2 :
+                    score >= 5 ? 1 : 0;
 
         return { ...lesson, status, stars };
     });
@@ -243,7 +244,7 @@ export default function LearningCornerPage() {
         <Container size="xl">
             <Group justify="space-between" mb="xl">
                 <div>
-                    <Title order={1} mb="xs" style={{ color: "var(--color-primary)" }}>
+                    <Title order={1} mb="xs" style={{ color: "var(--color-primary)", marginTop: 50 }}>
                         Learning Corner
                     </Title>
                     <Text size="lg" c="dimmed">
@@ -328,9 +329,9 @@ export default function LearningCornerPage() {
 
                                                     <Progress value={
                                                         item.id === 1 ? (lessonScores.m0l1p ?? 0) / 3 * 100 :
-                                                        item.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
-                                                        item.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
-                                                        item.progress
+                                                            item.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
+                                                                item.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
+                                                                    item.progress
                                                     } mb="md" color="var(--color-primary)" size="lg" />
 
                                                     <Group>

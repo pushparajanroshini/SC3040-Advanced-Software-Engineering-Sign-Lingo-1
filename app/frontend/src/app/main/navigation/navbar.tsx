@@ -36,20 +36,33 @@ export function Navbar() {
   const pathname = usePathname();
 
   // Update active state based on current pathname
-  useEffect(() => {
-    const pathToLabel: { [key: string]: string } = {
-      '/main': 'Home',
-      '/main/progress': 'Progress Dashboard',
-      '/main/leader': 'Leader Dashboard',
-      '/main/learning': 'Learning Corner',
-      '/main/etiquette': 'Basics & Etiquette',
-      '/main/playground': 'Playground',
-      '/main/account': 'Account'
-    };
-    
-    const currentLabel = pathToLabel[pathname] || 'Progress Dashboard';
-    setActive(currentLabel);
-  }, [pathname]);
+useEffect(() => {
+  const pathToLabel: { [key: string]: string } = {
+    '/main/progress': 'Progress Dashboard',
+    '/main/leader': 'Leader Dashboard',
+    '/main/learning': 'Learning Corner',
+    '/main/etiquette': 'Basics & Etiquette',
+    '/main/playground': 'Playground',
+    '/main/account': 'Account',
+    '/main': 'Home',
+  };
+
+  // Normalize pathname (remove trailing slash if any)
+  const normalizedPath = pathname.replace(/\/$/, '');
+
+  // Find the first matching prefix
+  const matchedKey = Object.keys(pathToLabel).find((key) =>
+    normalizedPath.startsWith(key)
+  );
+
+  // Fallback to Progress Dashboard if nothing matched
+  const currentLabel = matchedKey
+    ? pathToLabel[matchedKey]
+    : 'Progress Dashboard';
+
+  setActive(currentLabel);
+}, [pathname]);
+
 
   const handleLogout = async () => {
     try {

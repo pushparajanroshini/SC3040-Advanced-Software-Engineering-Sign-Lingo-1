@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react"
 import {
   Container,
   Title,
@@ -79,20 +79,21 @@ async function addLessonScore(userId: string, points: number) {
 
 
 /* ---------- LESSON DATA (O–Z) ---------- */
-const letters = ["O","P","Q","R","S","T","U","V","W","X","Y","Z"];
-const ASSETS = letters.reduce((acc, l) => {
-  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
-  return acc;
-}, {});
+const letters: string[] = ["O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+
+const ASSETS: AssetMap = letters.reduce<AssetMap>((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` }
+  return acc
+}, {})
 
 /* ---------- UTILITIES ---------- */
-function shuffle(arr: string[]) {
-  const a = arr.slice();
+function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
   }
-  return a;
+  return a
 }
 
 /* ---------- DRAG & DROP GAME ---------- */
@@ -101,32 +102,35 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
   const [tiles, setTiles] = useState(() => shuffle(letters));
   const [checked, setChecked] = useState(false);
 
-  const onDragStart = (e: React.DragEvent, token: string) =>
-    e.dataTransfer.setData("text/plain", token);
+  const onDragStart = (e: React.DragEvent<HTMLImageElement>, token: string) =>
+    e.dataTransfer.setData("text/plain", token)
 
-  const onDrop = (e: React.DragEvent, target: string) => {
-    if (checked) return;
-    const token = e.dataTransfer.getData("text/plain");
-    if (!token) return;
-    const had = bins.find((b) => b.letter === target)?.placed;
+  // ✅ FIX 1: Guard invalid or undefined tokens
+  const onDrop = (e: React.DragEvent<HTMLDivElement>, target: string) => {
+    if (checked) return
+    const token = e.dataTransfer.getData("text/plain")
+    if (!token || !ASSETS[token]) return
+    const had = bins.find((b) => b.letter === target)?.placed
+
     setBins((prev) =>
       prev.map((b) => (b.letter === target ? { ...b, placed: token } : b))
-    );
+    )
+
     setTiles((prev) => {
-      const without = prev.filter((t) => t !== token);
-      return had ? shuffle(without.concat([had])) : without;
-    });
-  };
+      const without = prev.filter((t) => t !== token)
+      return had ? shuffle([...without, had]) : without
+    })
+  }
 
   const removeFromBin = (letter: string) => {
-    const found = bins.find((b) => b.letter === letter);
-    const placed = found?.placed;
-    if (!placed) return;
+    const found = bins.find((b) => b.letter === letter)
+    const placed = found?.placed
+    if (!placed) return
     setBins((prev) =>
       prev.map((b) => (b.letter === letter ? { ...b, placed: undefined } : b))
-    );
-    setTiles((prev) => shuffle(prev.concat([placed])));
-  };
+    )
+    setTiles((prev) => shuffle([...prev, placed]))
+  }
 
   const allFilled = bins.every((b) => !!b.placed);
 
@@ -146,7 +150,9 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
-      <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
+      <Title order={3} mb="md">
+        Game 1 – Match the Signs!
+      </Title>
       <Text size="sm" mb="sm">
         Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
@@ -160,7 +166,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
                 ? "2px solid #28a745"
                 : "2px solid #dc3545"
               : "2px dashed #ccc"
-            : "2px dashed #ccc";
+            : "2px dashed #ccc"
           return (
             <div key={b.letter}
                  onDragOver={(e) => e.preventDefault()}
@@ -186,7 +192,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
                 )}
               </div>
             </div>
-          );
+          )
         })}
       </div>
 
@@ -210,7 +216,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
         )}
       </Group>
     </Card>
-  );
+  )
 }
 
 
@@ -224,19 +230,23 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
   const target = letters[index];
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        if (videoRef.current) videoRef.current.srcObject = stream;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        })
+        if (videoRef.current) videoRef.current.srcObject = stream
       } catch {
-        setError("Camera access denied. Please allow camera access.");
+        setError("Camera access denied. Please allow camera access.")
       }
-    })();
+    })()
     return () => {
-      const v = videoRef.current;
-      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
+      const v = videoRef.current
+      if (v && v.srcObject instanceof MediaStream)
+        v.srcObject.getTracks().forEach((t) => t.stop())
+    }
+  }, [])
 
   const capture = () => {
     // Replace with actual detection logic; here we simulate
@@ -257,7 +267,9 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
-      <Title order={3} mb="md">Game 2 – Show the Sign!</Title>
+      <Title order={3} mb="md">
+        Game 2 – Show the Sign!
+      </Title>
       <Text size="sm" mb="sm">
         Please sign the letter <strong>{target}</strong> in front of your camera.
       </Text>
@@ -273,7 +285,11 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
               </Button>
             )}
           </Group>
-          {error && <Text c="red" size="sm" mt="xs">{error}</Text>}
+          {error && (
+            <Text c="red" size="sm" mt="xs">
+              {error}
+            </Text>
+          )}
         </div>
         <div>
           <Text size="sm" mb="xs" c="dimmed">Reference Sign</Text>
@@ -286,7 +302,7 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
         </div>
       </div>
     </Card>
-  );
+  )
 }
 
 
@@ -323,8 +339,8 @@ export default function Lesson2Page() {
     }
   }, [stage, userId, scoreUpdated, dragDropScore, cameraScore]);
 
-  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
-  const prev = () => setIndex((i) => Math.max(i - 1, 0));
+  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1))
+  const prev = () => setIndex((i) => Math.max(i - 1, 0))
 
   if (stage === "dragdrop")
     return <DragDropGame
@@ -374,7 +390,9 @@ if (stage === "camera")
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
-          <Title order={2} mb="md">Lesson 2 Complete 🎉</Title>
+          <Title order={2} mb="md">
+            Lesson 2 Complete 🎉
+          </Title>
           <Text mb="md">You’ve finished learning and both recap games!</Text>
 
           <Card
@@ -454,7 +472,11 @@ if (stage === "camera")
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <Text size="80px" fw={900} style={{ color: "var(--color-accent)", letterSpacing: "4px" }}>
+          <Text
+            size="80px"
+            fw={900}
+            style={{ color: "var(--color-accent)", letterSpacing: "4px" }}
+          >
             {currentLetter}
           </Text>
         </div>
@@ -468,7 +490,9 @@ if (stage === "camera")
           }}
         >
           <div>
-            <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
+            <Text fw={600} mb="xs" ta="center">
+              ASL Sign Image
+            </Text>
             <img
               src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
               alt={currentLetter}
@@ -476,7 +500,9 @@ if (stage === "camera")
             />
           </div>
           <div>
-            <Text fw={600} mb="xs" ta="center">Demonstration Video</Text>
+            <Text fw={600} mb="xs" ta="center">
+              Demonstration Video
+            </Text>
             <video
               src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
               controls
@@ -534,5 +560,5 @@ if (stage === "camera")
         </Group>
       </Card>
     </Container>
-  );
+  )
 }

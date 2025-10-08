@@ -93,11 +93,11 @@ async def analyze_asl_sign(
         else:  # O-Z
             eligible_letters = "O to Z,"
         
-        prompt = f"Between the letters {eligible_letters} what ASL handsign is in this image? Isolate only the hand and thumb and ignore orientation of the sign and analyze. \
+        prompt = f"You are an expert ASL instructor. The user is signing one of these letters : {eligible_letters}. Between these letters, what ASL handsign is in this image? Analyze the handshape, palm orientation, and position. \
         `           Your Sign Looks Like: [Letter] \
                     Score: [1–3] ⭐️ (3 = great match, 1 = needs more practice) \
                     Feedback: [Short, friendly note on what's right or off - e.g., finger position, thumb placement, or hand shape.] \
-                    If you are not confident, then also give the second most confident letter you think it is."
+                    If you think the sign does not correspond to any letter in the range, say 'Letter not identified. Please try again.'"
         
         # Get OpenAI client
         client = get_openai_client()

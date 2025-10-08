@@ -6,10 +6,15 @@ import Link from "next/link";
 const PLACEHOLDER_IMG =
   "https://dummyimage.com/360x220/eeeeee/222222.png&text=Sign+Image";
 
+// Public Supabase storage base for sign images
+const SUPABASE_BASE =
+  "https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images";
+
 const ASSETS = {};
-"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(
-  (L) => (ASSETS[L] = { img: PLACEHOLDER_IMG })
-);
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach((L) => {
+  // Build URL like: <base>/<LETTER>.jpg
+  ASSETS[L] = { img: `${SUPABASE_BASE}/${encodeURIComponent(L)}.jpg` };
+});
 
 // Example grid & words
 const WORDSEARCH_GRID = [
@@ -273,6 +278,19 @@ export default function WordSearchPage() {
                 <img
                   src={ASSETS[cell.letter].img}
                   alt={cell.letter}
+                  crossOrigin="anonymous"
+                  onError={(e) => {
+                    // fallback to placeholder if the storage image fails to load
+                    try {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = PLACEHOLDER_IMG;
+                    } catch (err) {
+                      // ignore
+                    }
+                    // Helpful debug log for missing assets
+                    // eslint-disable-next-line no-console
+                    console.warn("Sign image failed to load for:", cell.letter);
+                  }}
                   style={{
                     width: "100%",
                     height: "100%",

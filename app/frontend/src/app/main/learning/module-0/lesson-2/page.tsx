@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Container,
   Title,
@@ -80,13 +80,23 @@ async function addLessonScore(userId: string, points: number) {
 
 /* ---------- LESSON DATA (O–Z) ---------- */
 const letters = ["O","P","Q","R","S","T","U","V","W","X","Y","Z"];
-const ASSETS = letters.reduce((acc, l) => {
-  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
+
+type Asset = { img: string };
+// Build asset URLs from Supabase public storage bucket
+const ASSETS: Record<string, Asset> = letters.reduce((acc, l) => {
+  const encoded = encodeURIComponent(l);
+  acc[l] = { img: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/${encoded}.jpg` };
   return acc;
-}, {});
+}, {} as Record<string, Asset>);
+
+const PLACEHOLDER: Asset = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=No+Image` };
+function getAsset(key?: string): Asset {
+  if (!key) return PLACEHOLDER;
+  return ASSETS[key] ?? PLACEHOLDER;
+}
 
 /* ---------- UTILITIES ---------- */
-function shuffle(arr: string[]) {
+function shuffle<T>(arr: T[]): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -97,22 +107,32 @@ function shuffle(arr: string[]) {
 
 /* ---------- DRAG & DROP GAME ---------- */
 function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: number) => void }) {
-  const [bins, setBins] = useState(() => letters.map((l) => ({ letter: l })));
-  const [tiles, setTiles] = useState(() => shuffle(letters));
-  const [checked, setChecked] = useState(false);
+  type Bin = { letter: string; placed?: string };
+  const [bins, setBins] = useState<Bin[]>(() => letters.map((l) => ({ letter: l })));
+  const [tiles, setTiles] = useState<string[]>(() => shuffle(letters));
+  const [checked, setChecked] = useState<boolean>(false);
 
-  const onDragStart = (e: React.DragEvent, token: string) =>
-    e.dataTransfer.setData("text/plain", token);
+  const onDragStart = (e: React.DragEvent<HTMLImageElement>, token: string) => {
+    const t = (token ?? "").toString().trim();
+    e.stopPropagation();
+    try {
+      const img = e.currentTarget as HTMLImageElement;
+      e.dataTransfer.setDragImage(img, img.width / 2, img.height / 2);
+    } catch (err) {
+      // ignore
+    }
+    e.dataTransfer.setData("text/plain", t);
+  };
 
-  const onDrop = (e: React.DragEvent, target: string) => {
+  const onDrop = (e: React.DragEvent<HTMLDivElement>, target: string) => {
     if (checked) return;
-    const token = e.dataTransfer.getData("text/plain");
+    let token = e.dataTransfer.getData("text/plain")?.toString() ?? "";
+    token = token.trim();
     if (!token) return;
+    if (!ASSETS[token]) return;
     const had = bins.find((b) => b.letter === target)?.placed;
-    setBins((prev) =>
-      prev.map((b) => (b.letter === target ? { ...b, placed: token } : b))
-    );
-    setTiles((prev) => {
+    setBins((prev: Bin[]) => prev.map((b: Bin) => (b.letter === target ? { ...b, placed: token } : b)));
+    setTiles((prev: string[]) => {
       const without = prev.filter((t) => t !== token);
       return had ? shuffle(without.concat([had])) : without;
     });
@@ -122,10 +142,8 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
     const found = bins.find((b) => b.letter === letter);
     const placed = found?.placed;
     if (!placed) return;
-    setBins((prev) =>
-      prev.map((b) => (b.letter === letter ? { ...b, placed: undefined } : b))
-    );
-    setTiles((prev) => shuffle(prev.concat([placed])));
+    setBins((prev: Bin[]) => prev.map((b: Bin) => (b.letter === letter ? { ...b, placed: undefined } : b)));
+    setTiles((prev: string[]) => shuffle(prev.concat([placed])));
   };
 
   const allFilled = bins.every((b) => !!b.placed);
@@ -171,7 +189,11 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
               <div style={{ height: "90px", position: "relative" }}>
                 {b.placed ? (
                   <>
-                    <img src={ASSETS[b.placed].img} alt={b.placed} style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }} />
+                    <img src={getAsset(b.placed).img} alt={b.placed} crossOrigin="anonymous" onError={(e) => {
+                      const el = e.currentTarget as HTMLImageElement;
+                      console.warn('Placed image failed, falling back:', el.src);
+                      if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+                    }} style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }} />
                     {!checked && (
                       <button onClick={(e) => { e.stopPropagation(); removeFromBin(b.letter); }}
                               style={{ position: "absolute", top: "4px", right: "4px", fontSize: "10px", padding: "2px 5px", background: "white", border: "1px solid #ccc", borderRadius: "6px", cursor: "pointer" }}>
@@ -193,19 +215,23 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
       {/* tiles */}
       <Group mb="md" wrap="wrap">
         {tiles.map((t) => (
-          <img key={t} src={ASSETS[t].img} alt={t} draggable={!checked} onDragStart={(e) => onDragStart(e, t)}
-               style={{ width: "100px", height: "80px", borderRadius: "8px", border: "1px solid #ccc", cursor: checked ? "not-allowed" : "grab", background: "#fff" }} />
+          <img key={t} src={getAsset(t).img} alt={t} crossOrigin="anonymous" onError={(e) => {
+            const el = e.currentTarget as HTMLImageElement;
+            console.warn('Tile image failed to load, falling back:', el.src);
+            if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+          }} draggable={!checked} onDragStart={(e) => onDragStart(e, t)}
+               style={{ width: "100px", height: "80px", borderRadius: "8px", border: "1px solid #ccc", cursor: checked ? "not-allowed" : "grab", background: "#fff", userSelect: 'none', touchAction: 'manipulation' }} />
         ))}
       </Group>
 
       {/* buttons */}
       <Group justify="space-between">
         {!checked ? (
-          <Button onClick={handleCheck} disabled={!allFilled}>Check</Button>
+          <Button onClick={handleCheck} disabled={!allFilled} draggable={false} onDragStart={(e) => e.preventDefault()}>Check</Button>
         ) : (
           <>
-            <Button color="green" onClick={handleContinue}>Continue</Button>
-            <Button variant="outline" onClick={handleRetry}>Retry</Button>
+            <Button color="green" onClick={handleContinue} draggable={false} onDragStart={(e) => e.preventDefault()}>Continue</Button>
+            <Button variant="outline" onClick={handleRetry} draggable={false} onDragStart={(e) => e.preventDefault()}>Retry</Button>
           </>
         )}
       </Group>
@@ -216,7 +242,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
 
 /* ---------- CAMERA RECAP ---------- */
 function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: number) => void }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number>(0);
   const [result, setResult] = useState<boolean | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -227,14 +253,15 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
     (async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        if (videoRef.current) videoRef.current.srcObject = stream;
-      } catch {
+        if (videoRef.current) (videoRef.current as HTMLVideoElement).srcObject = stream;
+      } catch (err) {
         setError("Camera access denied. Please allow camera access.");
       }
     })();
     return () => {
       const v = videoRef.current;
-      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
+      const stream = v && (v as HTMLVideoElement).srcObject as MediaStream | null;
+      if (stream) stream.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
@@ -277,7 +304,11 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
         </div>
         <div>
           <Text size="sm" mb="xs" c="dimmed">Reference Sign</Text>
-          <img src={`https://dummyimage.com/400x250/eeeeee/000000.png&text=${target}`} alt={target} style={{ width: "100%", borderRadius: "12px" }} />
+          <img src={getAsset(target).img} alt={target} crossOrigin="anonymous" onError={(e) => {
+            const el = e.currentTarget as HTMLImageElement;
+            console.warn('Reference image failed, falling back:', el.src);
+            if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+          }} style={{ width: "100%", borderRadius: "12px" }} />
           {result !== null && (
             <Text mt="sm" fw={600} c={result ? "green" : "red"}>
               {result ? "Looks good!" : "Try again!"}
@@ -325,6 +356,23 @@ export default function Lesson2Page() {
 
   const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
+
+  // Preload all lesson images while user is in the learning stage so games have them cached
+  useEffect(() => {
+    if (stage !== 'learn') return;
+    const imgs: HTMLImageElement[] = [];
+    letters.forEach((l) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = getAsset(l).img;
+      img.onload = () => {/* cached */};
+      img.onerror = () => console.warn('Preload failed for', img.src);
+      imgs.push(img);
+    });
+    return () => {
+      imgs.forEach((i) => { i.onload = null; i.onerror = null; });
+    };
+  }, [stage]);
 
   if (stage === "dragdrop")
     return <DragDropGame
@@ -470,8 +518,14 @@ if (stage === "camera")
           <div>
             <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
             <img
-              src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
+              src={getAsset(currentLetter).img}
               alt={currentLetter}
+              crossOrigin="anonymous"
+              onError={(e) => {
+                const el = e.currentTarget as HTMLImageElement;
+                console.warn('Main lesson image failed, falling back:', el.src);
+                if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+              }}
               style={{ borderRadius: "12px", width: "100%" }}
             />
           </div>

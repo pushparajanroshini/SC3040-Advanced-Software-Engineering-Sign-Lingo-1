@@ -207,7 +207,8 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
               }}
             >
               <Text fw={600}>{b.letter}</Text>
-              <div style={{ height: "90px", position: "relative" }}>
+              <div style={{ height: "180px", position: "relative", overflow: "hidden" }}>
+
                 {/* ✅ FIX 2: Safe check for ASSETS[b.placed] */}
                 {b.placed && ASSETS[b.placed] ? (
                   <>
@@ -273,8 +274,8 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
             draggable={!checked}
             onDragStart={(e) => onDragStart(e, t)}
             style={{
-              width: "100px",
-              height: "70px",
+              width: "90px",
+              height: "60px",
               borderRadius: "8px",
               border: "1px solid #ccc",
               cursor: checked ? "not-allowed" : "grab",

@@ -30,9 +30,10 @@ import {
     IconDeviceGamepad
 } from "@tabler/icons-react"
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, memo, useMemo, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { notifications } from "@mantine/notifications";
+import { LearningSkeleton } from "@/components/SkeletonLoader";
 
 
 
@@ -228,8 +229,9 @@ const achievements = [
     { title: "Streak Master", description: "7-day learning streak", earned: false },
 ];
 
-export default function LearningCornerPage() {
+const LearningCornerPage = memo(() => {
     const [lessonScores, setLessonScores] = useState<Record<string, number>>({});
+    const [loading, setLoading] = useState(true);
     const hasRun = useRef(false);
 
     useEffect(() => {
@@ -237,9 +239,13 @@ export default function LearningCornerPage() {
         const fetchLessonScores = async () => {
             if (hasRun.current) return; // ✅ prevent double-run in dev
             hasRun.current = true;
+            setLoading(true);
 
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return;
+            if (!user) {
+                setLoading(false);
+                return;
+            }
 
             const { data, error } = await supabase
                 .from("users")
@@ -311,14 +317,15 @@ export default function LearningCornerPage() {
                 }
             }
 
+            setLoading(false);
         };
 
         
         fetchLessonScores();
     }, []);
 
-    // Compute status and stars for each lesson
-    const updatedLearningPath = LearningPath.map((lesson) => {
+    // Compute status and stars for each lesson - memoized for performance
+    const updatedLearningPath = useMemo(() => LearningPath.map((lesson) => {
         let scoreField: string | undefined;
         if (lesson.id <= 3) scoreField = `m0l${lesson.id}`;
         else if (lesson.id <= 5) scoreField = `m1l${lesson.id - 3}`;
@@ -344,7 +351,11 @@ export default function LearningCornerPage() {
             score >= 5 ? 1 : 0;
 
         return { ...lesson, status, stars };
-    });
+    }), [lessonScores]);
+
+    if (loading) {
+        return <LearningSkeleton />;
+    }
 
     return (
         <Container size="xl">
@@ -532,4 +543,8 @@ export default function LearningCornerPage() {
             </Grid>
         </Container>
     );
-}
+});
+
+LearningCornerPage.displayName = 'LearningCornerPage';
+
+export default LearningCornerPage;

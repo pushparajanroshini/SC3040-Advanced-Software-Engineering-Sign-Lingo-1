@@ -58,8 +58,8 @@ export function AuthenticationPage(props: PaperProps) {
     };
 
     const handleOTPSuccess = () => {
-        // Redirect to main dashboard
-        window.location.href = '/main';
+        // Redirect to progress dashboard
+        window.location.href = '/main/progress';
     };
 
     const handleBack = () => {

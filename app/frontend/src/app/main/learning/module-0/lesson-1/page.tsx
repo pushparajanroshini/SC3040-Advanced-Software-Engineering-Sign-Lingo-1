@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react"
 import {
   Container,
   Title,
@@ -10,82 +10,125 @@ import {
   Card,
   Progress,
   ThemeIcon,
-} from "@mantine/core";
-import Link from "next/link";
-import { IconHeart } from "@tabler/icons-react";
+} from "@mantine/core"
+import Link from "next/link"
+import { IconHeart } from "@tabler/icons-react"
 
-/* ---------- LESSON DATA ---------- */
-const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
-const ASSETS = letters.reduce((acc, l) => {
-  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
-  return acc;
-}, {});
-
-/* ---------- UTILITIES ---------- */
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+/* ---------- TYPES ---------- */
+interface AssetMap {
+  [key: string]: { img: string }
 }
 
-/* ---------- DRAG & DROP GAME (friend’s version) ---------- */
-function DragDropGame({ letters, onDone }) {
-  const [bins, setBins] = useState(() => letters.map((l) => ({ letter: l })));
-  const [tiles, setTiles] = useState(() => shuffle(letters));
-  const [checked, setChecked] = useState(false);
+interface Bin {
+  letter: string
+  placed?: string
+}
 
-  const onDragStart = (e, token) => e.dataTransfer.setData("text/plain", token);
+interface DragDropGameProps {
+  letters: string[]
+  onDone: () => void
+}
 
-  const onDrop = (e, target) => {
-    if (checked) return;
-    const token = e.dataTransfer.getData("text/plain");
-    if (!token) return;
-    const had = bins.find((b) => b.letter === target)?.placed;
+interface CameraRecapProps {
+  letters: string[]
+  onDone: () => void
+}
+
+type LessonStage = "learn" | "dragdrop" | "camera" | "done"
+
+/* ---------- LESSON DATA ---------- */
+const letters: string[] = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+]
+
+const ASSETS: AssetMap = letters.reduce<AssetMap>((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` }
+  return acc
+}, {})
+
+/* ---------- UTILITIES ---------- */
+function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/* ---------- DRAG & DROP GAME ---------- */
+function DragDropGame({ letters, onDone }: DragDropGameProps) {
+  const [bins, setBins] = useState<Bin[]>(() => letters.map((l) => ({ letter: l })))
+  const [tiles, setTiles] = useState<string[]>(() => shuffle(letters))
+  const [checked, setChecked] = useState<boolean>(false)
+
+  const onDragStart = (e: React.DragEvent<HTMLImageElement>, token: string) =>
+    e.dataTransfer.setData("text/plain", token)
+
+  // ✅ FIX 1: Guard invalid or undefined tokens
+  const onDrop = (e: React.DragEvent<HTMLDivElement>, target: string) => {
+    if (checked) return
+    const token = e.dataTransfer.getData("text/plain")
+    if (!token || !ASSETS[token]) return
+    const had = bins.find((b) => b.letter === target)?.placed
+
     setBins((prev) =>
-      prev.map((b) =>
-        b.letter === target ? { ...b, placed: token } : b
-      )
-    );
+      prev.map((b) => (b.letter === target ? { ...b, placed: token } : b))
+    )
+
     setTiles((prev) => {
-      const without = prev.filter((t) => t !== token);
-      return had ? shuffle(without.concat([had])) : without;
-    });
-  };
+      const without = prev.filter((t) => t !== token)
+      return had ? shuffle([...without, had]) : without
+    })
+  }
 
-  const removeFromBin = (letter) => {
-    const found = bins.find((b) => b.letter === letter);
-    const placed = found?.placed;
-    if (!placed) return;
+  const removeFromBin = (letter: string) => {
+    const found = bins.find((b) => b.letter === letter)
+    const placed = found?.placed
+    if (!placed) return
     setBins((prev) =>
-      prev.map((b) =>
-        b.letter === letter ? { ...b, placed: undefined } : b
-      )
-    );
-    setTiles((prev) => shuffle(prev.concat([placed])));
-  };
+      prev.map((b) => (b.letter === letter ? { ...b, placed: undefined } : b))
+    )
+    setTiles((prev) => shuffle([...prev, placed]))
+  }
 
-  const allFilled = bins.every((b) => !!b.placed);
-  const correctMap = useMemo(() => {
-    const obj = {};
-    bins.forEach((b) => (obj[b.letter] = b.placed === b.letter));
-    return obj;
-  }, [bins]);
+  const allFilled = bins.every((b) => !!b.placed)
 
-  const handleCheck = () => setChecked(true);
+  const correctMap = useMemo<Record<string, boolean>>(() => {
+    const obj: Record<string, boolean> = {}
+    bins.forEach((b) => (obj[b.letter] = b.placed === b.letter))
+    return obj
+  }, [bins])
+
+  const handleCheck = () => setChecked(true)
+
   const handleRetry = () => {
-    setChecked(false);
-    setBins(letters.map((l) => ({ letter: l })));
-    setTiles(shuffle(letters));
-  };
+    setChecked(false)
+    setBins(letters.map((l) => ({ letter: l })))
+    setTiles(shuffle(letters))
+  }
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
-      <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
+      <Title order={3} mb="md">
+        Game 1 – Match the Signs!
+      </Title>
       <Text size="sm" mb="sm">
-        Drag each sign onto its matching letter. Double-click to remove a card before checking.
+        Drag each sign onto its matching letter. Double-click to remove a card before
+        checking.
       </Text>
 
       <div
@@ -103,7 +146,7 @@ function DragDropGame({ letters, onDone }) {
                 ? "2px solid #28a745"
                 : "2px solid #dc3545"
               : "2px dashed #ccc"
-            : "2px dashed #ccc";
+            : "2px dashed #ccc"
           return (
             <div
               key={b.letter}
@@ -120,7 +163,8 @@ function DragDropGame({ letters, onDone }) {
             >
               <Text fw={600}>{b.letter}</Text>
               <div style={{ height: "90px", position: "relative" }}>
-                {b.placed ? (
+                {/* ✅ FIX 2: Safe check for ASSETS[b.placed] */}
+                {b.placed && ASSETS[b.placed] ? (
                   <>
                     <img
                       src={ASSETS[b.placed].img}
@@ -134,8 +178,8 @@ function DragDropGame({ letters, onDone }) {
                     {!checked && (
                       <button
                         onClick={(e) => {
-                          e.stopPropagation();
-                          removeFromBin(b.letter);
+                          e.stopPropagation()
+                          removeFromBin(b.letter)
                         }}
                         style={{
                           position: "absolute",
@@ -171,7 +215,7 @@ function DragDropGame({ letters, onDone }) {
                 )}
               </div>
             </div>
-          );
+          )
         })}
       </div>
 
@@ -212,46 +256,62 @@ function DragDropGame({ letters, onDone }) {
         )}
       </Group>
     </Card>
-  );
+  )
 }
 
-/* ---------- CAMERA RECAP GAME (friend’s version) ---------- */
-function CameraRecap({ letters, onDone }) {
-  const [index, setIndex] = useState(0);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-  const videoRef = useRef(null);
-  const target = letters[index];
+/* ---------- CAMERA RECAP GAME ---------- */
+function CameraRecap({ letters, onDone }: CameraRecapProps) {
+  const [index, setIndex] = useState<number>(0)
+  const [result, setResult] = useState<boolean | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const target = letters[index]
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        if (videoRef.current) videoRef.current.srcObject = stream;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        })
+        if (videoRef.current) videoRef.current.srcObject = stream
       } catch {
-        setError("Camera access denied. Please allow camera access.");
+        setError("Camera access denied. Please allow camera access.")
       }
-    })();
+    })()
     return () => {
-      const v = videoRef.current;
-      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
+      const v = videoRef.current
+      if (v && v.srcObject instanceof MediaStream)
+        v.srcObject.getTracks().forEach((t) => t.stop())
+    }
+  }, [])
 
   const capture = () => {
-    const ok = new Date().getSeconds() % 2 === 0;
-    setResult(ok);
-  };
+    const ok = new Date().getSeconds() % 2 === 0
+    setResult(ok)
+  }
+
   const next = () => {
     if (index < letters.length - 1) {
-      setIndex((i) => i + 1);
-      setResult(null);
-    } else onDone();
-  };
+      setIndex((i) => i + 1)
+      setResult(null)
+    } else {
+      // ✅ Stop camera before finishing
+      const v = videoRef.current
+      if (v && v.srcObject instanceof MediaStream) {
+        v.srcObject.getTracks().forEach((t) => t.stop())
+        v.srcObject = null
+      }
+      onDone()
+    }
+  }
+
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
-      <Title order={3} mb="md">Game 2 – Show the Sign!</Title>
+      <Title order={3} mb="md">
+        Game 2 – Show the Sign!
+      </Title>
       <Text size="sm" mb="sm">
         Please sign the letter <strong>{target}</strong> in front of your camera.
       </Text>
@@ -283,10 +343,17 @@ function CameraRecap({ letters, onDone }) {
               </Button>
             )}
           </Group>
-          {error && <Text c="red" size="sm" mt="xs">{error}</Text>}
+          {error && (
+            <Text c="red" size="sm" mt="xs">
+              {error}
+            </Text>
+          )}
         </div>
+
         <div>
-          <Text size="sm" mb="xs" c="dimmed">Reference Sign</Text>
+          <Text size="sm" mb="xs" c="dimmed">
+            Reference Sign
+          </Text>
           <img
             src={`https://dummyimage.com/400x250/eeeeee/000000.png&text=${target}`}
             alt={target}
@@ -300,37 +367,39 @@ function CameraRecap({ letters, onDone }) {
         </div>
       </div>
     </Card>
-  );
+  )
 }
 
-/* ---------- MAIN LESSON (your original UI kept) ---------- */
+/* ---------- MAIN LESSON ---------- */
 export default function Lesson1Page() {
-  const [index, setIndex] = useState(0);
-  const [stage, setStage] = useState("learn"); // learn → dragdrop → camera → done
-  const currentLetter = letters[index];
-  const progress = ((index + 1) / letters.length) * 100;
+  const [index, setIndex] = useState<number>(0)
+  const [stage, setStage] = useState<LessonStage>("learn")
+  const currentLetter = letters[index]
+  const progress = ((index + 1) / letters.length) * 100
 
-  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
-  const prev = () => setIndex((i) => Math.max(i - 1, 0));
+  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1))
+  const prev = () => setIndex((i) => Math.max(i - 1, 0))
 
   if (stage === "dragdrop")
-    return <DragDropGame letters={["A","B","C","D","E"]} onDone={() => setStage("camera")} />;
+    return <DragDropGame letters={["A", "B", "C", "D", "E"]} onDone={() => setStage("camera")} />
 
   if (stage === "camera")
-    return <CameraRecap letters={["F","G","H","I","J"]} onDone={() => setStage("done")} />;
+    return <CameraRecap letters={["F", "G", "H", "I", "J"]} onDone={() => setStage("done")} />
 
   if (stage === "done")
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
-          <Title order={2} mb="md">Lesson 1 Complete 🎉</Title>
+          <Title order={2} mb="md">
+            Lesson 1 Complete 🎉
+          </Title>
           <Text mb="md">You’ve finished learning and both recap games!</Text>
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
             <Button color="green">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
-    );
+    )
 
   return (
     <Container size="xl" py="xl">
@@ -349,17 +418,16 @@ export default function Lesson1Page() {
         </Link>
       </Group>
 
-      {/* Lesson Card (your original design) */}
+      {/* Lesson Card */}
       <Card
         p="xl"
         radius="lg"
-        shadow="lg" // Equal shadow all around
+        shadow="lg"
         style={{
           backgroundColor: "var(--color-card)",
           border: "1px solid var(--color-border)",
         }}
       >
-        {/* Large Letter */}
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
           <Text
             size="80px"
@@ -370,7 +438,6 @@ export default function Lesson1Page() {
           </Text>
         </div>
 
-        {/* Image + Video side by side */}
         <div
           style={{
             display: "grid",
@@ -380,7 +447,9 @@ export default function Lesson1Page() {
           }}
         >
           <div>
-            <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
+            <Text fw={600} mb="xs" ta="center">
+              ASL Sign Image
+            </Text>
             <img
               src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
               alt={currentLetter}
@@ -388,7 +457,9 @@ export default function Lesson1Page() {
             />
           </div>
           <div>
-            <Text fw={600} mb="xs" ta="center">Demonstration Video</Text>
+            <Text fw={600} mb="xs" ta="center">
+              Demonstration Video
+            </Text>
             <video
               src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
               controls
@@ -400,10 +471,8 @@ export default function Lesson1Page() {
           </div>
         </div>
 
-        {/* Progress Bar */}
         <Progress value={progress} mb="lg" color="var(--color-primary)" size="lg" radius="xl" />
 
-        {/* Navigation */}
         <Group justify="space-between" mt="md">
           <Button onClick={prev} disabled={index === 0} variant="outline">
             Previous
@@ -445,5 +514,5 @@ export default function Lesson1Page() {
         </Group>
       </Card>
     </Container>
-  );
+  )
 }

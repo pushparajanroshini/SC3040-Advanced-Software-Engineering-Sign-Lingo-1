@@ -18,7 +18,7 @@ import { IconHeart } from "@tabler/icons-react";
 //supabase
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 );
 
 // Only updates m0l1p (progress)
@@ -85,19 +85,13 @@ async function addLessonScore(userId: string, points: number) {
 /* ---------- LESSON DATA ---------- */
 const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
 
-const ASSETS = letters.reduce((acc, l) => {
-  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
-  return acc;
-}, {});
-
-/* potential fix to error
 const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l) => {
   acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
   return acc;
 }, {} as Record<string, { img: string }>);
-*/
+
 /* ---------- UTILITIES ---------- */
-function shuffle(arr) {
+function shuffle<T>(arr: T[]): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -107,14 +101,14 @@ function shuffle(arr) {
 }
 
 /* ---------- DRAG & DROP GAME (friend’s version) ---------- */
-function DragDropGame({ letters, onDone }) {
-  const [bins, setBins] = useState(() => letters.map((l) => ({ letter: l })));
+function DragDropGame({ letters, onDone }: { letters: string[], onDone: (score: number) => void }) {
+  const [bins, setBins] = useState<Array<{ letter: string; placed?: string }>>(() => letters.map((l) => ({ letter: l })));
   const [tiles, setTiles] = useState(() => shuffle(letters));
   const [checked, setChecked] = useState(false);
 
-  const onDragStart = (e, token) => e.dataTransfer.setData("text/plain", token);
+  const onDragStart = (e: React.DragEvent, token: string) => e.dataTransfer.setData("text/plain", token);
 
-  const onDrop = (e, target) => {
+  const onDrop = (e: React.DragEvent, target: string) => {
     if (checked) return;
     const token = e.dataTransfer.getData("text/plain");
     if (!token) return;
@@ -124,13 +118,13 @@ function DragDropGame({ letters, onDone }) {
         b.letter === target ? { ...b, placed: token } : b
       )
     );
-    setTiles((prev) => {
-      const without = prev.filter((t) => t !== token);
+    setTiles((prev: string[]) => {
+      const without = prev.filter((t: string) => t !== token);
       return had ? shuffle(without.concat([had])) : without;
     });
   };
 
-  const removeFromBin = (letter) => {
+  const removeFromBin = (letter: string) => {
     const found = bins.find((b) => b.letter === letter);
     const placed = found?.placed;
     if (!placed) return;
@@ -139,12 +133,12 @@ function DragDropGame({ letters, onDone }) {
         b.letter === letter ? { ...b, placed: undefined } : b
       )
     );
-    setTiles((prev) => shuffle(prev.concat([placed])));
+    setTiles((prev: string[]) => shuffle(prev.concat([placed])));
   };
 
   const allFilled = bins.every((b) => !!b.placed);
   const correctMap = useMemo(() => {
-    const obj = {};
+    const obj: Record<string, boolean> = {};
     bins.forEach((b) => (obj[b.letter] = b.placed === b.letter));
     return obj;
   }, [bins]);
@@ -152,12 +146,12 @@ function DragDropGame({ letters, onDone }) {
   const handleCheck = () => setChecked(true);
   const handleRetry = () => {
     setChecked(false);
-    setBins(letters.map((l) => ({ letter: l })));
+    setBins(letters.map((l: string) => ({ letter: l })));
     setTiles(shuffle(letters));
   };
 
   const handleContinue = () => {
-    const correctCount = bins.filter(b => b.placed === b.letter).length;
+    const correctCount = bins.filter((b) => b.placed === b.letter).length;
     onDone(correctCount); // pass the score to parent
   };
 
@@ -256,7 +250,7 @@ function DragDropGame({ letters, onDone }) {
       </div>
 
       <Group mb="md" wrap="wrap">
-        {tiles.map((t) => (
+        {tiles.map((t: string) => (
           <img
             key={t}
             src={ASSETS[t].img}
@@ -296,11 +290,11 @@ function DragDropGame({ letters, onDone }) {
 }
 
 /* ---------- CAMERA RECAP GAME (friend’s version) ---------- */
-function CameraRecap({ letters, onDone }) {
+function CameraRecap({ letters, onDone }: { letters: string[], onDone: (score: number) => void }) {
   const [index, setIndex] = useState(0);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-  const videoRef = useRef(null);
+  const [result, setResult] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const target = letters[index];
 
   useEffect(() => {
@@ -314,7 +308,9 @@ function CameraRecap({ letters, onDone }) {
     })();
     return () => {
       const v = videoRef.current;
-      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
+      if (v && v.srcObject && v.srcObject instanceof MediaStream) {
+        v.srcObject.getTracks().forEach((t: MediaStreamTrack) => t.stop());
+      }
     };
   }, []);
 

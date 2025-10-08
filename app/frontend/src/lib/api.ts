@@ -137,6 +137,46 @@ class ApiClient {
   async getPublicData() {
     return this.get('/api/public-data');
   }
+
+  /**
+   * Analyze ASL sign from image
+   */
+  async analyzeASLSign(imageFile: File, letterRange: 'A-N' | 'O-Z') {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    formData.append('letter_range', letterRange);
+
+    const token = await this.getAuthToken();
+    if (!token) {
+      throw new Error('No authentication token available');
+    }
+
+    const response = await fetch(`${this.baseUrl}/api/asl/analyze`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await supabase.auth.signOut();
+        window.location.href = '/';
+        throw new Error('Authentication expired');
+      }
+      throw new Error(`ASL analysis failed: ${response.status} ${response.statusText}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Check ASL service health
+   */
+  async checkASLHealth() {
+    return this.get('/api/asl/health');
+  }
 }
 
 // Export singleton instance

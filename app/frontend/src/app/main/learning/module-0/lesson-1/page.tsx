@@ -1,4 +1,5 @@
-"use client"
+"use client";
+import { createClient } from "@supabase/supabase-js"; //subaj
 
 import { useState, useRef, useEffect, useMemo } from "react"
 import {
@@ -10,55 +11,91 @@ import {
   Card,
   Progress,
   ThemeIcon,
-} from "@mantine/core"
-import Link from "next/link"
-import { IconHeart } from "@tabler/icons-react"
+} from "@mantine/core";
+import Link from "next/link";
+import { IconHeart } from "@tabler/icons-react";
 
-/* ---------- TYPES ---------- */
-interface AssetMap {
-  [key: string]: { img: string }
+//supabase
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+// Only updates m0l1p (progress)
+async function updateLessonProgress(userId: string, progressStep: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("m0l1p")
+    .eq("id", userId)
+    .single();
+
+  if (fetchError) return console.error("Error fetching progress:", fetchError);
+
+  const currentProgress = userData.m0l1p ?? 0;
+  const newProgress = Math.max(currentProgress, progressStep); // never go backward
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ m0l1p: newProgress })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating progress:", updateError);
+  else console.log("Progress updated:", data);
 }
 
-interface Bin {
-  letter: string
-  placed?: string
-}
+// ----------------- SAFE SCORE UPDATE -----------------
+async function addLessonScore(userId: string, points: number) {
+  const { data: userData, error: fetchError } = await supabase
+    .from("users")
+    .select("score, m0l1, lessons")
+    .eq("id", userId)
+    .single();
 
-interface DragDropGameProps {
-  letters: string[]
-  onDone: () => void
-}
+  if (fetchError) {
+    console.error("Error fetching user data:", fetchError);
+    return;
+  }
 
-interface CameraRecapProps {
-  letters: string[]
-  onDone: () => void
-}
+  const totalScore = userData.score ?? 0;
+  const lessonScore = userData.m0l1 ?? 0;
+  const lessonCount = userData.lessons ?? 0;
 
-type LessonStage = "learn" | "dragdrop" | "camera" | "done"
+   // First-time attempt only adds to total score
+  const isFirstAttempt = lessonScore === 0;
+  const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
+
+  // Always update lesson score if it's higher
+  const newLessonScore = Math.max(lessonScore, points);
+
+  // Increment lesson counter only if first non-zero score
+  const incrementLesson = isFirstAttempt && points > 0 ? lessonCount + 1 : lessonCount;
+
+
+  const { data, error: updateError } = await supabase
+    .from("users")
+    .update({ score: newTotalScore, m0l1: newLessonScore, lessons: incrementLesson })
+    .eq("id", userId)
+    .select();
+
+  if (updateError) console.error("Error updating score:", updateError);
+  else console.log("Score updated:", data);
+}
 
 /* ---------- LESSON DATA ---------- */
-const letters: string[] = [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E",
-  "F",
-  "G",
-  "H",
-  "I",
-  "J",
-  "K",
-  "L",
-  "M",
-  "N",
-]
+const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
 
-const ASSETS: AssetMap = letters.reduce<AssetMap>((acc, l) => {
-  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` }
-  return acc
-}, {})
+const ASSETS = letters.reduce((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
+  return acc;
+}, {});
 
+/* potential fix to error
+const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
+  return acc;
+}, {} as Record<string, { img: string }>);
+*/
 /* ---------- UTILITIES ---------- */
 function shuffle<T>(arr: T[]): T[] {
   const a = arr.slice()
@@ -116,10 +153,15 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
   const handleCheck = () => setChecked(true)
 
   const handleRetry = () => {
-    setChecked(false)
-    setBins(letters.map((l) => ({ letter: l })))
-    setTiles(shuffle(letters))
-  }
+    setChecked(false);
+    setBins(letters.map((l) => ({ letter: l })));
+    setTiles(shuffle(letters));
+  };
+
+  const handleContinue = () => {
+    const correctCount = bins.filter(b => b.placed === b.letter).length;
+    onDone(correctCount); // pass the score to parent
+  };
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
@@ -127,8 +169,7 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
         Game 1 – Match the Signs!
       </Title>
       <Text size="sm" mb="sm">
-        Drag each sign onto its matching letter. Double-click to remove a card before
-        checking.
+        T Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
 
       <div
@@ -246,7 +287,7 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
           </Button>
         ) : (
           <>
-            <Button color="green" onClick={onDone}>
+            <Button color="green" onClick={handleContinue}>
               Continue
             </Button>
             <Button variant="outline" onClick={handleRetry}>
@@ -280,31 +321,26 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       }
     })()
     return () => {
-      const v = videoRef.current
-      if (v && v.srcObject instanceof MediaStream)
-        v.srcObject.getTracks().forEach((t) => t.stop())
-    }
-  }, [])
+      const v = videoRef.current;
+      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const [correctCount, setCorrectCount] = useState(0);
 
   const capture = () => {
-    const ok = new Date().getSeconds() % 2 === 0
-    setResult(ok)
-  }
-
+    const ok = new Date().getSeconds() % 2 === 0; // placeholder check
+    setResult(ok);
+    if (ok) setCorrectCount(prev => prev + 1);
+  };
   const next = () => {
     if (index < letters.length - 1) {
-      setIndex((i) => i + 1)
-      setResult(null)
+      setIndex(i => i + 1);
+      setResult(null);
     } else {
-      // ✅ Stop camera before finishing
-      const v = videoRef.current
-      if (v && v.srcObject instanceof MediaStream) {
-        v.srcObject.getTracks().forEach((t) => t.stop())
-        v.srcObject = null
-      }
-      onDone()
+      onDone(correctCount); // pass total correct answers
     }
-  }
+  };
 
 
   return (
@@ -372,21 +408,89 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
 
 /* ---------- MAIN LESSON ---------- */
 export default function Lesson1Page() {
-  const [index, setIndex] = useState<number>(0)
-  const [stage, setStage] = useState<LessonStage>("learn")
-  const currentLetter = letters[index]
-  const progress = ((index + 1) / letters.length) * 100
+  const [index, setIndex] = useState(0);
+  const [stage, setStage] = useState("learn"); // learn → dragdrop → camera → done
+  const currentLetter = letters[index];
+  const progress = ((index + 1) / letters.length) * 100;
 
-  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1))
-  const prev = () => setIndex((i) => Math.max(i - 1, 0))
+  //supaj get userid
+  const [userId, setUserId] = useState<string | null>(null);
+  const [scoreUpdated, setScoreUpdated] = useState(false);
 
+   // ✅ Declare these BEFORE useEffect
+  const [dragDropScore, setDragDropScore] = useState(0);
+  const [cameraScore, setCameraScore] = useState(0);
+  
+   // Get user ID from Supabase Auth on page load
+  useEffect(() => {
+    (async () => {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) console.error("Error fetching user:", error);
+      else if (user) setUserId(user.id);
+    })();
+  }, []);
+
+   // update score once when lesson done
+  useEffect(() => {
+    if (stage === "done" && userId && !scoreUpdated) {
+      const totalPoints = dragDropScore + cameraScore; // sum of both games
+      addLessonScore(userId, totalPoints);
+      setScoreUpdated(true);
+    }
+  }, [stage, userId, scoreUpdated, dragDropScore, cameraScore]);
+
+
+  const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
+  const prev = () => setIndex((i) => Math.max(i - 1, 0));
+
+
+  // When DragDrop finishes
   if (stage === "dragdrop")
-    return <DragDropGame letters={["A", "B", "C", "D", "E"]} onDone={() => setStage("camera")} />
+    return <DragDropGame 
+              letters={["A","B","C","D","E"]} 
+              onDone={async (score:number) => {
+              setDragDropScore(score);
+              setStage("camera");
+              if (userId) await updateLessonProgress(userId, 2); // first game done
+          }}  />;
 
+  // When CameraRecap finishes
   if (stage === "camera")
-    return <CameraRecap letters={["F", "G", "H", "I", "J"]} onDone={() => setStage("done")} />
+    return <CameraRecap 
+              letters={["F","G","H","I","J"]} 
+              onDone={async (score: number) => { // <-- async added
+                setCameraScore(score*3);
+                setStage("done");
+                if (userId) {
+                  await updateLessonProgress(userId, 3); // final stage done
+                  await addLessonScore(userId, dragDropScore + score*3); // total score updated only now
+                }
+            }} />;
 
-  if (stage === "done")
+  
+  if (stage === "done") {
+    const totalScore = dragDropScore + cameraScore;
+
+    // ⭐ Determine star rating
+    const stars =
+      totalScore >= 15 ? 3 :
+      totalScore >= 10 ? 2 :
+      totalScore >= 5 ? 1 : 0;
+
+    // Create star icons (🟡 = earned, ⚫ = not earned)
+    const starIcons = [...Array(3)].map((_, i) => (
+      <span
+        key={i}
+        style={{
+          fontSize: "28px",
+          margin: "0 4px",
+          color: i < stars ? "#FFD700" : "#ccc",
+        }}
+      >
+        ★
+      </span>
+    ));
+
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
@@ -394,12 +498,56 @@ export default function Lesson1Page() {
             Lesson 1 Complete 🎉
           </Title>
           <Text mb="md">You’ve finished learning and both recap games!</Text>
+
+          <Card
+            withBorder
+            shadow="sm"
+            radius="md"
+            p="lg"
+            mb="lg"
+            style={{ maxWidth: 400, margin: "0 auto" }}
+          >
+            {/* ✅ Show scores here */}
+            <Text fw={600} mb="xs">
+              Results Summary
+            </Text>
+            <Text>🧩 Drag & Drop Game: {dragDropScore}/5 points</Text>
+            <Text>📷 SignSnap Game: {cameraScore}/15 points</Text>
+            <Text fw={700} mt="sm" c="green">
+              Total Score: {dragDropScore + cameraScore} points
+            </Text>
+
+            <div style={{ marginTop: "1rem" }}>
+              <Text fw={600} mb="xs">Stars Earned</Text>
+              <div>{starIcons}</div>
+
+              <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐⭐</Text>
+                  <Text size="sm" c="dimmed">15 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐⭐</Text>
+                  <Text size="sm" c="dimmed">10 or more points</Text>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                  <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
+                  <Text size="sm" c="dimmed">5 or more points</Text>
+                </div>
+              </div>  
+
+            </div>
+
+
+          </Card>
+
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
             <Button color="green">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
-    )
+    );
+  }
 
   return (
     <Container size="xl" py="xl">
@@ -480,7 +628,11 @@ export default function Lesson1Page() {
           {index < letters.length - 1 ? (
             <Button onClick={next}>Next</Button>
           ) : (
-            <Button color="green" onClick={() => setStage("dragdrop")}>
+            // After finishing learning pages
+            <Button color="green" onClick={async () => {
+              setStage("dragdrop");
+              if (userId) await updateLessonProgress(userId, 1); // learning done
+            }}>
               Start Games
             </Button>
           )}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import {
     Text,
     Button,
@@ -14,6 +15,8 @@ import {
     Box,
     Title,
     Paper,
+    Alert,
+    Loader,
 } from "@mantine/core"
 import {
     IconTrophy,
@@ -24,9 +27,46 @@ import {
     IconAward,
     IconPlayerPlay,
     IconCircleCheck,
+    IconShield,
+    IconCheck,
+    IconAlertCircle,
 } from "@tabler/icons-react"
+import { apiClient } from "../../lib/api"
 
 export default function ASLHomePage() {
+    const [authTest, setAuthTest] = useState<{
+        loading: boolean;
+        success: boolean;
+        error: string | null;
+        data: any;
+    }>({
+        loading: false,
+        success: false,
+        error: null,
+        data: null
+    });
+
+    const testAuthentication = async () => {
+        setAuthTest({ loading: true, success: false, error: null, data: null });
+        
+        try {
+            const data = await apiClient.getMyRank();
+            setAuthTest({ 
+                loading: false, 
+                success: true, 
+                error: null, 
+                data 
+            });
+        } catch (error: any) {
+            setAuthTest({ 
+                loading: false, 
+                success: false, 
+                error: error.message || 'Authentication failed', 
+                data: null 
+            });
+        }
+    };
+
     return (
         <div>
             <Tabs defaultValue="progress" orientation="horizontal">
@@ -46,7 +86,47 @@ export default function ASLHomePage() {
                             <Button size="lg" variant="outline" color="red.6" leftSection={<IconTarget size={20} />}>
                                 Take Daily Challenge
                             </Button>
+                            <Button 
+                                size="lg" 
+                                variant="outline" 
+                                color="blue.6" 
+                                leftSection={<IconShield size={20} />}
+                                onClick={testAuthentication}
+                                loading={authTest.loading}
+                            >
+                                Test Authentication
+                            </Button>
                         </Group>
+
+                        {/* Authentication Test Results */}
+                        {authTest.success && (
+                            <Alert 
+                                icon={<IconCheck size={16} />} 
+                                color="green" 
+                                title="Authentication Successful!"
+                                style={{ marginTop: '1rem', maxWidth: '600px' }}
+                            >
+                                <Text size="sm" mb="sm">
+                                    You are successfully authenticated! Here's your user data:
+                                </Text>
+                                <Paper p="sm" bg="green.0" radius="md" style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                                    <pre>{JSON.stringify(authTest.data, null, 2)}</pre>
+                                </Paper>
+                            </Alert>
+                        )}
+
+                        {authTest.error && (
+                            <Alert 
+                                icon={<IconAlertCircle size={16} />} 
+                                color="red" 
+                                title="Authentication Failed"
+                                style={{ marginTop: '1rem', maxWidth: '600px' }}
+                            >
+                                <Text size="sm">
+                                    {authTest.error}
+                                </Text>
+                            </Alert>
+                        )}
                     </Stack>
                 </Center>
 

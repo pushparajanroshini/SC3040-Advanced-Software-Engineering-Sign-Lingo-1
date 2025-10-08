@@ -1,10 +1,17 @@
 "use client";
-
-import { Container, Progress, ThemeIcon, Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box } from "@mantine/core";
-import { IconVideo, IconUpload, IconVolume, IconCamera, IconCheck, IconX, IconPhoto } from "@tabler/icons-react";
 import { createClient } from "@supabase/supabase-js"; //subaj
-import { apiClient } from "@/lib/api";
-import { useState, useRef, useEffect, useMemo } from "react"
+
+import { useState, useRef, useEffect, useMemo } from "react";
+import {
+  Container,
+  Title,
+  Text,
+  Button,
+  Group,
+  Card,
+  Progress,
+  ThemeIcon,
+} from "@mantine/core";
 import Link from "next/link";
 import { IconHeart } from "@tabler/icons-react";
 
@@ -54,7 +61,7 @@ async function addLessonScore(userId: string, points: number) {
   const lessonScore = userData.m0l1 ?? 0;
   const lessonCount = userData.lessons ?? 0;
 
-  // First-time attempt only adds to total score
+   // First-time attempt only adds to total score
   const isFirstAttempt = lessonScore === 0;
   const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
 
@@ -75,104 +82,90 @@ async function addLessonScore(userId: string, points: number) {
   else console.log("Score updated:", data);
 }
 
-/* ---------- TYPES ---------- */
-interface DragDropGameProps {
-  letters: string[];
-  onDone: (score: number) => void;
-}
-
-interface CameraRecapProps {
-  letters: string[];
-  onDone: (score: number) => void;
-}
-
-interface Bin {
-  letter: string;
-  placed?: string;
-}
-
 /* ---------- LESSON DATA ---------- */
-const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"];
+const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
 
-const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l: string) => {
+const ASSETS = letters.reduce((acc, l) => {
+  acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
+  return acc;
+}, {});
+
+/* potential fix to error
+const ASSETS: Record<string, { img: string }> = letters.reduce((acc, l) => {
   acc[l] = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${l}` };
   return acc;
 }, {} as Record<string, { img: string }>);
-
+*/
 /* ---------- UTILITIES ---------- */
-function shuffle<T>(arr: T[]): T[] {
-  const a = arr.slice()
+function shuffle(arr) {
+  const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-      ;[a[i], a[j]] = [a[j], a[i]]
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return a
+  return a;
 }
 
-/* ---------- DRAG & DROP GAME ---------- */
-function DragDropGame({ letters, onDone }: DragDropGameProps) {
-  const [bins, setBins] = useState<Bin[]>(() => letters.map((l) => ({ letter: l })))
-  const [tiles, setTiles] = useState<string[]>(() => shuffle(letters))
-  const [checked, setChecked] = useState<boolean>(false)
+/* ---------- DRAG & DROP GAME (friend’s version) ---------- */
+function DragDropGame({ letters, onDone }) {
+  const [bins, setBins] = useState(() => letters.map((l) => ({ letter: l })));
+  const [tiles, setTiles] = useState(() => shuffle(letters));
+  const [checked, setChecked] = useState(false);
 
-  const onDragStart = (e: React.DragEvent<HTMLImageElement>, token: string) =>
-    e.dataTransfer.setData("text/plain", token)
+  const onDragStart = (e, token) => e.dataTransfer.setData("text/plain", token);
 
-  // ✅ FIX 1: Guard invalid or undefined tokens
-  const onDrop = (e: React.DragEvent<HTMLDivElement>, target: string) => {
-    if (checked) return
-    const token = e.dataTransfer.getData("text/plain")
-    if (!token || !ASSETS[token]) return
-    const had = bins.find((b) => b.letter === target)?.placed
-
+  const onDrop = (e, target) => {
+    if (checked) return;
+    const token = e.dataTransfer.getData("text/plain");
+    if (!token) return;
+    const had = bins.find((b) => b.letter === target)?.placed;
     setBins((prev) =>
-      prev.map((b) => (b.letter === target ? { ...b, placed: token } : b))
-    )
-
+      prev.map((b) =>
+        b.letter === target ? { ...b, placed: token } : b
+      )
+    );
     setTiles((prev) => {
-      const without = prev.filter((t) => t !== token)
-      return had ? shuffle([...without, had]) : without
-    })
-  }
+      const without = prev.filter((t) => t !== token);
+      return had ? shuffle(without.concat([had])) : without;
+    });
+  };
 
-  const removeFromBin = (letter: string) => {
-    const found = bins.find((b) => b.letter === letter)
-    const placed = found?.placed
-    if (!placed) return
+  const removeFromBin = (letter) => {
+    const found = bins.find((b) => b.letter === letter);
+    const placed = found?.placed;
+    if (!placed) return;
     setBins((prev) =>
-      prev.map((b) => (b.letter === letter ? { ...b, placed: undefined } : b))
-    )
-    setTiles((prev) => shuffle([...prev, placed]))
-  }
+      prev.map((b) =>
+        b.letter === letter ? { ...b, placed: undefined } : b
+      )
+    );
+    setTiles((prev) => shuffle(prev.concat([placed])));
+  };
 
-  const allFilled = bins.every((b) => !!b.placed)
+  const allFilled = bins.every((b) => !!b.placed);
+  const correctMap = useMemo(() => {
+    const obj = {};
+    bins.forEach((b) => (obj[b.letter] = b.placed === b.letter));
+    return obj;
+  }, [bins]);
 
-  const correctMap = useMemo<Record<string, boolean>>(() => {
-    const obj: Record<string, boolean> = {}
-    bins.forEach((b) => (obj[b.letter] = b.placed === b.letter))
-    return obj
-  }, [bins])
-
-  const handleCheck = () => setChecked(true)
-
+  const handleCheck = () => setChecked(true);
   const handleRetry = () => {
     setChecked(false);
-    setBins(letters.map((l: string) => ({ letter: l })));
+    setBins(letters.map((l) => ({ letter: l })));
     setTiles(shuffle(letters));
   };
 
   const handleContinue = () => {
-    const correctCount = bins.filter((b) => b.placed === b.letter).length;
+    const correctCount = bins.filter(b => b.placed === b.letter).length;
     onDone(correctCount); // pass the score to parent
   };
 
   return (
     <Card mt="xl" p="xl" radius="lg" shadow="md">
-      <Title order={3} mb="md">
-        Game 1 – Match the Signs!
-      </Title>
+      <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
       <Text size="sm" mb="sm">
-        Drag each sign onto its matching letter. Double-click to remove a card before checking.
+        T Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
 
       <div
@@ -181,7 +174,6 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
           gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
           gap: "1rem",
           marginBottom: "1rem",
-          paddingTop: 20
         }}
       >
         {bins.map((b) => {
@@ -191,7 +183,7 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
                 ? "2px solid #28a745"
                 : "2px solid #dc3545"
               : "2px dashed #ccc"
-            : "2px dashed #ccc"
+            : "2px dashed #ccc";
           return (
             <div
               key={b.letter}
@@ -207,10 +199,8 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
               }}
             >
               <Text fw={600}>{b.letter}</Text>
-              <div style={{ height: "180px", position: "relative", overflow: "hidden" }}>
-
-                {/* ✅ FIX 2: Safe check for ASSETS[b.placed] */}
-                {b.placed && ASSETS[b.placed] ? (
+              <div style={{ height: "90px", position: "relative" }}>
+                {b.placed ? (
                   <>
                     <img
                       src={ASSETS[b.placed].img}
@@ -224,8 +214,8 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
                     {!checked && (
                       <button
                         onClick={(e) => {
-                          e.stopPropagation()
-                          removeFromBin(b.letter)
+                          e.stopPropagation();
+                          removeFromBin(b.letter);
                         }}
                         style={{
                           position: "absolute",
@@ -261,12 +251,12 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
                 )}
               </div>
             </div>
-          )
+          );
         })}
       </div>
 
       <Group mb="md" wrap="wrap">
-        {tiles.map((t: string) => (
+        {tiles.map((t) => (
           <img
             key={t}
             src={ASSETS[t].img}
@@ -274,8 +264,8 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
             draggable={!checked}
             onDragStart={(e) => onDragStart(e, t)}
             style={{
-              width: "90px",
-              height: "60px",
+              width: "100px",
+              height: "80px",
               borderRadius: "8px",
               border: "1px solid #ccc",
               cursor: checked ? "not-allowed" : "grab",
@@ -287,7 +277,7 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
 
       <Group justify="space-between">
         {!checked ? (
-          <Button color="red" onClick={handleCheck} disabled={!allFilled}>
+          <Button onClick={handleCheck} disabled={!allFilled}>
             Check
           </Button>
         ) : (
@@ -302,670 +292,104 @@ function DragDropGame({ letters, onDone }: DragDropGameProps) {
         )}
       </Group>
     </Card>
-  )
+  );
 }
 
-/* ---------- CAMERA RECAP GAME – PLAYGROUND UI STYLE (Lesson 1) ---------- */
-function CameraRecap({ letters, onDone }: CameraRecapProps) {
-  const [index, setIndex] = useState<number>(0);
-  const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<ASLAnalysisResult | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isWebcamActive, setIsWebcamActive] = useState(false);
-  const [isWebcamLoading, setIsWebcamLoading] = useState(false);
-  const [showWebcamPreview, setShowWebcamPreview] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(0);
-
-
-  // Refs
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-
+/* ---------- CAMERA RECAP GAME (friend’s version) ---------- */
+function CameraRecap({ letters, onDone }) {
+  const [index, setIndex] = useState(0);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const videoRef = useRef(null);
   const target = letters[index];
 
-  // Hardcode letter range for Lesson 1
-  const letterRange: 'A-N' | 'O-Z' = "A-N";
-
-  // Cleanup webcam on unmount
   useEffect(() => {
+    (async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      } catch {
+        setError("Camera access denied. Please allow camera access.");
+      }
+    })();
     return () => {
-      stopWebcam();
+      const v = videoRef.current;
+      if (v && v.srcObject) v.srcObject.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
-  // for progress bar for analysis on sign
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isAnalyzing) {
-      setElapsedTime(0); // reset when starting
-      timer = setInterval(() => {
-        setElapsedTime(prev => prev + 1);
-      }, 1000);
-    } else {
-      setElapsedTime(0);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isAnalyzing]);
+  const [correctCount, setCorrectCount] = useState(0);
 
-  const handleEnableWebcam = async () => {
-    console.log("Starting webcam...");
-    setIsWebcamLoading(true);
-    setError(null);
-
-    try {
-      // Stop any existing stream first
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-        streamRef.current = null;
-      }
-
-      // Request webcam access
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          facingMode: 'user'
-        }
-      });
-
-      console.log("Webcam stream obtained:", stream);
-      streamRef.current = stream;
-
-      // Wait for next tick to ensure video element is rendered
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Get video element
-      const videoElement = videoRef.current;
-      if (!videoElement) {
-        console.error("Video element not found in DOM");
-        setError("Video element not available. Please try again.");
-        setIsWebcamLoading(false);
-        return;
-      }
-
-      console.log("Video element found:", videoElement);
-
-      // Set up video element
-      videoElement.srcObject = stream;
-      videoElement.muted = true;
-      videoElement.playsInline = true;
-
-      // Set up event listeners
-      const handleVideoReady = () => {
-        console.log("Video is ready to play");
-        setIsWebcamLoading(false);
-        setIsWebcamActive(true);
-        setShowWebcamPreview(true);
-      };
-
-      const handleVideoError = (e: Event) => {
-        console.error("Video error:", e);
-        setError("Failed to load video stream");
-        setIsWebcamLoading(false);
-      };
-
-      // Add event listeners
-      videoElement.addEventListener('loadedmetadata', handleVideoReady);
-      videoElement.addEventListener('canplay', handleVideoReady);
-      videoElement.addEventListener('error', handleVideoError);
-
-      // Play the video
-      try {
-        await videoElement.play();
-        console.log("Video play() successful");
-      } catch (playError) {
-        console.error("Video play() failed:", playError);
-        // Still try to show the video even if play() fails
-        handleVideoReady();
-      }
-
-      // Fallback timeout
-      setTimeout(() => {
-        if (isWebcamLoading) {
-          console.log("Webcam loading timeout - forcing ready state");
-          setIsWebcamLoading(false);
-          setIsWebcamActive(true);
-          setShowWebcamPreview(true);
-        }
-      }, 2000);
-
-    } catch (err) {
-      console.error("Webcam access error:", err);
-      let errorMessage = "Unable to access webcam. ";
-
-      if (err instanceof Error) {
-        if (err.name === 'NotAllowedError') {
-          errorMessage += "Please allow camera access and try again.";
-        } else if (err.name === 'NotFoundError') {
-          errorMessage += "No camera found on this device.";
-        } else if (err.name === 'NotReadableError') {
-          errorMessage += "Camera is already in use by another application.";
-        } else {
-          errorMessage += `Error: ${err.message}`;
-        }
-      }
-
-      setError(errorMessage);
-      setIsWebcamLoading(false);
-    }
+  const capture = () => {
+    const ok = new Date().getSeconds() % 2 === 0; // placeholder check
+    setResult(ok);
+    if (ok) setCorrectCount(prev => prev + 1);
   };
-
-  const handleCaptureImage = () => {
-    console.log("Attempting to capture image...");
-
-    const videoElement = videoRef.current;
-    const canvasElement = canvasRef.current;
-
-    if (!videoElement || !canvasElement) {
-      console.error("Video or canvas element not available");
-      setError("Camera not ready. Please try again.");
-      return;
-    }
-
-    if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
-      console.error("Video dimensions not ready:", videoElement.videoWidth, videoElement.videoHeight);
-      setError("Video not ready. Please wait for camera to load completely.");
-      return;
-    }
-
-    try {
-      const context = canvasElement.getContext('2d');
-      if (!context) {
-        console.error("Could not get canvas context");
-        setError("Failed to capture image. Please try again.");
-        return;
-      }
-
-      // Set canvas dimensions to match video
-      canvasElement.width = videoElement.videoWidth;
-      canvasElement.height = videoElement.videoHeight;
-
-      // Draw video frame to canvas
-      context.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
-
-      // Convert to blob and create file
-      canvasElement.toBlob((blob) => {
-        if (blob) {
-          const file = new File([blob], 'captured-image.png', { type: 'image/png' });
-          setImageFile(file);
-          setCapturedImage(canvasElement.toDataURL('image/png'));
-          setShowWebcamPreview(false); // Hide webcam after capture
-          setError(null); // Clear any previous errors
-          console.log("Image captured successfully");
-        } else {
-          console.error("Failed to create blob from canvas");
-          setError("Failed to capture image. Please try again.");
-        }
-      }, 'image/png', 0.9);
-
-    } catch (error) {
-      console.error("Error capturing image:", error);
-      setError("Failed to capture image. Please try again.");
-    }
-  };
-
-  const handleFileUpload = (file: File | null) => {
-    if (file) {
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        setError("Please select a valid image file.");
-        return;
-      }
-
-      setImageFile(file);
-      setShowWebcamPreview(false); // Hide webcam when uploading file
-      setError(null); // Clear any previous errors
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setCapturedImage(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleAnalyzeImage = async () => {
-    if (!imageFile) {
-      setError("Please capture or upload an image first.");
-      return;
-    }
-
-    setIsAnalyzing(true);
-    setError(null);
-    setAnalysisResult(null);
-
-    console.log("Starting ASL analysis...");
-    console.log("Image file:", {
-      name: imageFile.name,
-      size: imageFile.size,
-      type: imageFile.type
-    });
-    console.log("Letter range:", letterRange);
-
-    try {
-      const result = await apiClient.analyzeASLSign(imageFile, letterRange);
-      console.log("Analysis result:", result);
-      setAnalysisResult(result);
-    } catch (err) {
-      console.error("Analysis failed:", err);
-      console.error("Error details:", {
-        message: err instanceof Error ? err.message : 'Unknown error',
-        stack: err instanceof Error ? err.stack : undefined
-      });
-      setError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
-
-  const stopWebcam = () => {
-    console.log("Stopping webcam...");
-
-    // Stop all tracks
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => {
-        track.stop();
-        console.log("Stopped track:", track.kind);
-      });
-      streamRef.current = null;
-    }
-
-    // Clear video element
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    // Reset states
-    setIsWebcamActive(false);
-    setShowWebcamPreview(false);
-    setIsWebcamLoading(false);
-
-    console.log("Webcam stopped");
-  };
-
-  const resetAnalysis = () => {
-    console.log("Resetting analysis...");
-    setCapturedImage(null);
-    setImageFile(null);
-    setAnalysisResult(null);
-    setError(null);
-    setShowWebcamPreview(false);
-    stopWebcam();
-  };
-
-  const retakePhoto = () => {
-    console.log("Retaking photo...");
-    setCapturedImage(null);
-    setImageFile(null);
-    setShowWebcamPreview(true);
-    setError(null);
-
-    // Re-enable webcam if not already active
-    if (!isWebcamActive && !isWebcamLoading) {
-      handleEnableWebcam();
-    }
-  };
-
   const next = () => {
     if (index < letters.length - 1) {
-      setIndex((i) => i + 1);
-      setCapturedImage(null);
-      setImageFile(null);
-      setAnalysisResult(null);
-      setError(null);
-      setShowWebcamPreview(false);
+      setIndex(i => i + 1);
+      setResult(null);
     } else {
-      onDone(letters.length);
+      onDone(correctCount); // pass total correct answers
     }
   };
 
+
   return (
-    <div>
-      <Group grow justify="center" mt="md">
-        {/* Input Card */}
-        <Card withBorder radius="md" p="sm" style={{ height: 800, justifyContent: 'center', margin: 10 }}>
-          <Card.Section
+    <Card mt="xl" p="xl" radius="lg" shadow="md">
+      <Title order={3} mb="md">Game 2 – Show the Sign!</Title>
+      <Text size="sm" mb="sm">
+        Please sign the letter <strong>{target}</strong> in front of your camera.
+      </Text>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: "1rem",
+        }}
+      >
+        <div>
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
             style={{
-              justifyContent: 'center',
-              margin: 10,
-              textAlign: 'center',
-              minHeight: 80, // 👈 Ensures same height as Analysis Results header
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '4px'
+              width: "100%",
+              borderRadius: "12px",
+              background: "black",
             }}
-          >
-            <Title order={2}>Show the Sign!</Title>
-            <Text size="lg" mt="xs">
-              Please sign the letter <strong>{target}</strong>
+          />
+          <Group mt="sm">
+            <Button onClick={capture}>Capture</Button>
+            {result !== null && (
+              <Button color="green" onClick={next}>
+                {index === letters.length - 1 ? "Finish" : "Next"}
+              </Button>
+            )}
+          </Group>
+          {error && <Text c="red" size="sm" mt="xs">{error}</Text>}
+        </div>
+        <div>
+          <Text size="sm" mb="xs" c="dimmed">Reference Sign</Text>
+          <img
+            src={`https://dummyimage.com/400x250/eeeeee/000000.png&text=${target}`}
+            alt={target}
+            style={{ width: "100%", borderRadius: "12px" }}
+          />
+          {result !== null && (
+            <Text mt="sm" fw={600} c={result ? "green" : "red"}>
+              {result ? "Looks good!" : "Try again!"}
             </Text>
-            <Text size="sm" c="dimmed">
-            </Text>
-          </Card.Section>
-
-          <Card.Section>
-            <Stack mt="md" align="center">
-              {/* Image Preview or Webcam Video */}
-              <Box style={{ position: 'relative', width: '300px', height: '200px' }}>
-                {/* Captured Image Preview */}
-                {capturedImage && !showWebcamPreview && (
-                  <Image
-                    src={capturedImage}
-                    alt="Captured ASL sign"
-                    style={{
-                      objectFit: "contain",
-                      width: "100%",
-                      height: "100%",
-                      border: "2px solid #e0e0e0",
-                      borderRadius: "8px"
-                    }}
-                  />
-                )}
-
-                {/* Webcam Video Preview */}
-                {showWebcamPreview && isWebcamActive && (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      border: "2px solid #e0e0e0",
-                      borderRadius: "8px",
-                      objectFit: "cover"
-                    }}
-                  />
-                )}
-
-                {/* Loading State for Webcam */}
-                {isWebcamLoading && (
-                  <Box
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      border: "2px solid #e0e0e0",
-                      borderRadius: "8px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: "#f8f9fa"
-                    }}
-                  >
-                    <Stack align="center" spacing="sm">
-                      <Loader size="md" />
-                      <Text size="sm" c="dimmed">Starting webcam...</Text>
-                    </Stack>
-                  </Box>
-                )}
-
-                {/* Placeholder when no image or webcam */}
-                {!capturedImage && !showWebcamPreview && !isWebcamLoading && (
-                  <Box
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      border: "2px dashed #e0e0e0",
-                      borderRadius: "8px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: "#f8f9fa"
-                    }}
-                  >
-                    <Stack align="center" spacing="sm">
-                      <IconPhoto size={48} color="#ccc" />
-                      <Text size="sm" c="dimmed">No image selected</Text>
-                    </Stack>
-                  </Box>
-                )}
-              </Box>
-
-              {/* Hidden canvas for image capture */}
-              <canvas ref={canvasRef} style={{ display: 'none' }} />
-
-              {/* Controls */}
-              <Stack align="center" spacing="sm">
-                {/* Webcam Controls */}
-                {!isWebcamActive && !showWebcamPreview && (
-                  <Button
-                    leftSection={<IconVideo size={18} />}
-                    onClick={handleEnableWebcam}
-                    variant="filled"
-                    size="md"
-                    loading={isWebcamLoading}
-                    disabled={isWebcamLoading}
-                  >
-                    {isWebcamLoading ? "Starting Webcam..." : "Enable Webcam"}
-                  </Button>
-                )}
-
-                {/* Webcam Active Controls */}
-                {showWebcamPreview && isWebcamActive && (
-                  <Group>
-                    <Button
-                      leftSection={<IconCamera size={18} />}
-                      onClick={handleCaptureImage}
-                      variant="filled"
-                      color="green"
-                      disabled={isWebcamLoading}
-                    >
-                      Take Screenshot
-                    </Button>
-                    <Button
-                      leftSection={<IconX size={18} />}
-                      onClick={stopWebcam}
-                      variant="outline"
-                      color="red"
-                    >
-                      Stop Webcam
-                    </Button>
-                  </Group>
-                )}
-
-                {/* Captured Image Controls */}
-                {capturedImage && !showWebcamPreview && (
-                  <Group>
-                    <Button
-                      leftSection={<IconCamera size={18} />}
-                      onClick={retakePhoto}
-                      variant="outline"
-                      color="blue"
-                    >
-                      Retake Photo
-                    </Button>
-                    <Button
-                      leftSection={<IconX size={18} />}
-                      onClick={() => {
-                        setCapturedImage(null);
-                        setImageFile(null);
-                      }}
-                      variant="outline"
-                      color="red"
-                    >
-                      Remove Image
-                    </Button>
-                  </Group>
-                )}
-
-                {/* Divider */}
-                {(!isWebcamActive || capturedImage) && (
-                  <Text size="sm" c="dimmed">OR</Text>
-                )}
-
-                {/* File Upload */}
-                <FileInput
-                  variant="filled"
-                  leftSection={<IconUpload size={18} />}
-                  accept="image/*"
-                  placeholder="Upload Image"
-                  onChange={(file) => handleFileUpload(file)}
-                  w={300}
-                  disabled={isWebcamLoading}
-                />
-
-                {/* ⚠️ REMOVED: Letter Range Selection (for Lesson 1) */}
-
-                {/* Analyze Button */}
-                <Button
-                  onClick={handleAnalyzeImage}
-                  disabled={!imageFile || isAnalyzing || isWebcamLoading}
-                  loading={isAnalyzing}
-                  leftSection={!isAnalyzing ? <IconCheck size={18} /> : undefined}
-                  variant="filled"
-                  color="blue"
-                  size="lg"
-                  w={300}
-                >
-                  {isAnalyzing ? "Analyzing..." : "Analyze ASL Sign"}
-                </Button>
-
-                {/* Reset Button */}
-                {(capturedImage || analysisResult || isWebcamActive) && (
-                  <Button
-                    onClick={resetAnalysis}
-                    variant="outline"
-                    color="gray"
-                    size="sm"
-                    w={300}
-                  >
-                    Reset All
-                  </Button>
-                )}
-              </Stack>
-            </Stack>
-          </Card.Section>
-        </Card>
-
-        {/* Output Card */}
-        <Card withBorder radius="md" p="sm" style={{ height: 800, display: 'flex', flexDirection: 'column' }}>
-          <Card.Section
-            style={{
-              margin: 10,
-              flexShrink: 0,
-              minHeight: 80, // 👈 Matches left card header
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              gap: '4px'
-            }}
-          >
-            <Title order={2}>Analysis Results</Title>
-            <Text size="sm" c="dimmed">ASL sign analysis and feedback</Text>
-          </Card.Section>
-
-          <Card.Section style={{ flex: 1, overflow: 'hidden', padding: 20 }}>
-            <Stack justify="flex-start" style={{ height: '100%' }}>
-              {error && (
-                <Alert
-                  icon={<IconX size={16} />}
-                  title="Error"
-                  color="red"
-                  variant="light"
-                >
-                  {error}
-                </Alert>
-              )}
-
-              {isAnalyzing && (
-                <Stack spacing="xs" style={{ padding: '1rem', width: '100%' }}>
-                  <Progress
-                    size="md"
-                    radius="xl"
-                    color="blue"
-                    value={Math.min(100, elapsedTime * 5)} // fills over ~20 seconds
-                    animated
-                    style={{ width: '100%' }}
-                  />
-                  <Text size="sm" c="dimmed" ta="center">
-                    Analyzing your ASL sign...
-                  </Text>
-                  <Text size="xs" c="dimmed" ta="center">
-                    {elapsedTime}s elapsed • This may take up to 20 seconds
-                  </Text>
-                </Stack>
-              )}
-
-              {analysisResult && (
-                <Stack spacing="md" style={{ height: '100%', overflow: 'hidden' }}>
-                  <Alert
-                    icon={<IconCheck size={16} />}
-                    title="Analysis Complete"
-                    color="green"
-                    variant="light"
-                    style={{ flexShrink: 0 }}
-                  >
-                    Successfully analyzed your ASL sign!
-                  </Alert>
-
-                  <Box style={{ flex: 1, minHeight: 0 }}>
-                    <Textarea
-                      label="Analysis Results"
-                      value={analysisResult.analysis}
-                      readOnly
-                      minRows={6}
-                      maxRows={6}
-                      autosize={false}
-                      style={{
-                        fontFamily: 'monospace',
-                        fontSize: '14px',
-                        lineHeight: '1.4',
-                        resize: 'none',
-                        height: '100%'
-                      }}
-                      styles={{
-                        input: {
-                          resize: 'none',
-                          overflow: 'hidden',
-                          height: '200px'
-                        }
-                      }}
-                    />
-                  </Box>
-
-                  <Group style={{ flexShrink: 0 }}>
-                    <Text size="sm" c="dimmed">
-                      <strong>Letter Range:</strong> {analysisResult.letter_range}
-                    </Text>
-                    <Text size="sm" c="dimmed">
-                      <strong>Model:</strong> {analysisResult.model_used}
-                    </Text>
-                  </Group>
-                </Stack>
-              )}
-
-              {!analysisResult && !isAnalyzing && !error && (
-                <Stack align="center" spacing="xs" style={{ padding: '1rem', minHeight: 200 }}>
-                  <Text size="lg" c="dimmed">No analysis yet</Text>
-                  <Text size="sm" c="dimmed" ta="center">
-                    Capture or upload an image of the mentioned ASL sign and click "Analyze ASL Sign" to get started.
-                  </Text>
-                </Stack>
-              )}
-            </Stack>
-          </Card.Section>
-        </Card>
-      </Group>
-
-      {/* Next Button */}
-      {(analysisResult || error) && (
-        <Group mt="md" justify="center">
-          <Button color="green" onClick={next}>
-            {index === letters.length - 1 ? "Finish" : "Next"}
-          </Button>
-        </Group>
-      )}
-    </div>
+          )}
+        </div>
+      </div>
+    </Card>
   );
 }
-/* ---------- MAIN LESSON ---------- */
+
+/* ---------- MAIN LESSON (your original UI kept) ---------- */
 export default function Lesson1Page() {
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState("learn"); // learn → dragdrop → camera → done
@@ -976,11 +400,11 @@ export default function Lesson1Page() {
   const [userId, setUserId] = useState<string | null>(null);
   const [scoreUpdated, setScoreUpdated] = useState(false);
 
-  // ✅ Declare these BEFORE useEffect
+   // ✅ Declare these BEFORE useEffect
   const [dragDropScore, setDragDropScore] = useState(0);
   const [cameraScore, setCameraScore] = useState(0);
-
-  // Get user ID from Supabase Auth on page load
+  
+   // Get user ID from Supabase Auth on page load
   useEffect(() => {
     (async () => {
       const { data: { user }, error } = await supabase.auth.getUser();
@@ -989,7 +413,7 @@ export default function Lesson1Page() {
     })();
   }, []);
 
-  // update score once when lesson done
+   // update score once when lesson done
   useEffect(() => {
     if (stage === "done" && userId && !scoreUpdated) {
       const totalPoints = dragDropScore + cameraScore; // sum of both games
@@ -1003,40 +427,38 @@ export default function Lesson1Page() {
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
 
 
-
-
   // When DragDrop finishes
   if (stage === "dragdrop")
-    return <DragDropGame
-      letters={["A", "B", "C", "D", "E"]}
-      onDone={async (score: number) => {
-        setDragDropScore(score);
-        setStage("camera");
-        if (userId) await updateLessonProgress(userId, 2); // first game done
-      }} />;
+    return <DragDropGame 
+              letters={["A","B","C","D","E"]} 
+              onDone={async (score:number) => {
+              setDragDropScore(score);
+              setStage("camera");
+              if (userId) await updateLessonProgress(userId, 2); // first game done
+          }}  />;
 
   // When CameraRecap finishes
   if (stage === "camera")
-    return <CameraRecap
-      letters={["A", "L", "F", "I", "K"]}
-      onDone={async (score: number) => { // <-- async added
-        setCameraScore(score * 3);
-        setStage("done");
-        if (userId) {
-          await updateLessonProgress(userId, 3); // final stage done
-          await addLessonScore(userId, dragDropScore + score * 3); // total score updated only now
-        }
-      }} />;
+    return <CameraRecap 
+              letters={["F","G","H","I","J"]} 
+              onDone={async (score: number) => { // <-- async added
+                setCameraScore(score*3);
+                setStage("done");
+                if (userId) {
+                  await updateLessonProgress(userId, 3); // final stage done
+                  await addLessonScore(userId, dragDropScore + score*3); // total score updated only now
+                }
+            }} />;
 
-
+  
   if (stage === "done") {
     const totalScore = dragDropScore + cameraScore;
 
     // ⭐ Determine star rating
     const stars =
       totalScore >= 15 ? 3 :
-        totalScore >= 10 ? 2 :
-          totalScore >= 5 ? 1 : 0;
+      totalScore >= 10 ? 2 :
+      totalScore >= 5 ? 1 : 0;
 
     // Create star icons (🟡 = earned, ⚫ = not earned)
     const starIcons = [...Array(3)].map((_, i) => (
@@ -1055,9 +477,7 @@ export default function Lesson1Page() {
     return (
       <Container py="xl">
         <Card p="xl" ta="center">
-          <Title order={2} mb="md">
-            Lesson 1 Complete 🎉
-          </Title>
+          <Title order={2} mb="md">Lesson 1 Complete 🎉</Title>
           <Text mb="md">You’ve finished learning and both recap games!</Text>
 
           <Card
@@ -1095,7 +515,7 @@ export default function Lesson1Page() {
                   <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
                   <Text size="sm" c="dimmed">5 or more points</Text>
                 </div>
-              </div>
+              </div>  
 
             </div>
 
@@ -1103,7 +523,7 @@ export default function Lesson1Page() {
           </Card>
 
           <Link href="/main/learning" style={{ textDecoration: "none" }}>
-            <Button color="red">Back to Learning Corner</Button>
+            <Button color="green">Back to Learning Corner</Button>
           </Link>
         </Card>
       </Container>
@@ -1123,20 +543,21 @@ export default function Lesson1Page() {
           </Text>
         </div>
         <Link href="/main/learning" style={{ textDecoration: "none" }}>
-          <Button variant="light" color="red">← Back to Learning Corner</Button>
+          <Button variant="light">← Back to Learning Corner</Button>
         </Link>
       </Group>
 
-      {/* Lesson Card */}
+      {/* Lesson Card (your original design) */}
       <Card
         p="xl"
         radius="lg"
-        shadow="lg"
+        shadow="lg" // Equal shadow all around
         style={{
           backgroundColor: "var(--color-card)",
           border: "1px solid var(--color-border)",
         }}
       >
+        {/* Large Letter */}
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
           <Text
             size="80px"
@@ -1147,6 +568,7 @@ export default function Lesson1Page() {
           </Text>
         </div>
 
+        {/* Image + Video side by side */}
         <div
           style={{
             display: "grid",
@@ -1156,20 +578,15 @@ export default function Lesson1Page() {
           }}
         >
           <div>
-            <Text fw={600} mb="xs" ta="center">
-              ASL Sign Image
-            </Text>
+            <Text fw={600} mb="xs" ta="center">ASL Sign Image</Text>
             <img
               src={`https://dummyimage.com/600x400/eeeeee/000000.png&text=Sign+${currentLetter}`}
               alt={currentLetter}
               style={{ borderRadius: "12px", width: "100%" }}
             />
           </div>
-
           <div>
-            <Text fw={600} mb="xs" ta="center">
-              Demonstration Video
-            </Text>
+            <Text fw={600} mb="xs" ta="center">Demonstration Video</Text>
             <video
               src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
               controls
@@ -1181,8 +598,10 @@ export default function Lesson1Page() {
           </div>
         </div>
 
+        {/* Progress Bar */}
         <Progress value={progress} mb="lg" color="var(--color-primary)" size="lg" radius="xl" />
 
+        {/* Navigation */}
         <Group justify="space-between" mt="md">
           <Button onClick={prev} disabled={index === 0} variant="outline">
             Previous
@@ -1228,5 +647,5 @@ export default function Lesson1Page() {
         </Group>
       </Card>
     </Container>
-  )
+  );
 }

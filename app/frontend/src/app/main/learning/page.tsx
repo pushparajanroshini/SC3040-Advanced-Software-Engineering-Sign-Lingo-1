@@ -38,8 +38,8 @@ import { LearningSkeleton } from "@/components/SkeletonLoader";
 
 
 const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 );
 
 /**
@@ -47,48 +47,48 @@ const supabase = createClient(
  * manual close (X only), and smooth fade-in.
  */
 function showCenteredNotification() {
-  // Create overlay background
-  const overlay = document.createElement("div");
-  overlay.style.position = "fixed";
-  overlay.style.top = "0";
-  overlay.style.left = "0";
-  overlay.style.width = "100%";
-  overlay.style.height = "100%";
-  overlay.style.background = "rgba(0, 0, 0, 0.3)";
-  overlay.style.zIndex = "999";
-  overlay.style.opacity = "0";
-  overlay.style.transition = "opacity 0.3s ease";
-  document.body.appendChild(overlay);
+    // Create overlay background
+    const overlay = document.createElement("div");
+    overlay.style.position = "fixed";
+    overlay.style.top = "0";
+    overlay.style.left = "0";
+    overlay.style.width = "100%";
+    overlay.style.height = "100%";
+    overlay.style.background = "rgba(0, 0, 0, 0.3)";
+    overlay.style.zIndex = "999";
+    overlay.style.opacity = "0";
+    overlay.style.transition = "opacity 0.3s ease";
+    document.body.appendChild(overlay);
 
-  // Fade in overlay
-  requestAnimationFrame(() => (overlay.style.opacity = "1"));
+    // Fade in overlay
+    requestAnimationFrame(() => (overlay.style.opacity = "1"));
 
-  // Show Mantine notification (centered, persistent)
-  const id = notifications.show({
-    title: "🏅 Module 0 Badge Earned!",
-    message:
-      "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
-    color: "teal",
-    icon: <IconTrophy size={20} />,
-    autoClose: false, // stay open until X pressed
-    withCloseButton: true,
-    styles: {
-      root: {
-        position: "fixed",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        zIndex: 1000,
-        maxWidth: "400px",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-        transition: "opacity 0.3s ease",
-      },
-    },
-    onClose: () => {
-      overlay.style.opacity = "0";
-      setTimeout(() => overlay.remove(), 300); // fade out overlay
-    },
-  });
+    // Show Mantine notification (centered, persistent)
+    const id = notifications.show({
+        title: "🏅 Module 0 Badge Earned!",
+        message:
+            "Congratulations! You’ve earned the Module 0 Master badge for collecting all 9 stars!",
+        color: "teal",
+        icon: <IconTrophy size={20} />,
+        autoClose: false, // stay open until X pressed
+        withCloseButton: true,
+        styles: {
+            root: {
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 1000,
+                maxWidth: "400px",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+                transition: "opacity 0.3s ease",
+            },
+        },
+        onClose: () => {
+            overlay.style.opacity = "0";
+            setTimeout(() => overlay.remove(), 300); // fade out overlay
+        },
+    });
 }
 
 interface Lesson {
@@ -273,11 +273,11 @@ const LearningCornerPage = memo(() => {
 
             // Convert scores to stars first
             const totalStars = Object.values(scores).reduce((sum, s) => {
-            const stars =
-                s >= 15 ? 3 :
-                s >= 10 ? 2 :
-                s >= 5 ? 1 : 0;
-            return sum + stars;
+                const stars =
+                    s >= 15 ? 3 :
+                        s >= 10 ? 2 :
+                            s >= 5 ? 1 : 0;
+                return sum + stars;
             }, 0);
 
             // If badge is 0 and totalStars >= 9, update badge to 1
@@ -320,7 +320,7 @@ const LearningCornerPage = memo(() => {
             setLoading(false);
         };
 
-        
+
         fetchLessonScores();
     }, []);
 
@@ -347,8 +347,8 @@ const LearningCornerPage = memo(() => {
 
         const stars =
             score >= 15 ? 3 :
-            score >= 10 ? 2 :
-            score >= 5 ? 1 : 0;
+                score >= 10 ? 2 :
+                    score >= 5 ? 1 : 0;
 
         return { ...lesson, status, stars };
     }), [lessonScores]);
@@ -363,13 +363,21 @@ const LearningCornerPage = memo(() => {
     return (
         <Container size="xl">
             <Group justify="space-between" mb="xl">
-                <div>
-                    <Title order={1} mb="xs" style={{ color: "var(--color-primary)" }}>
-                        Learning Corner
-                    </Title>
-                    <Text size="lg" c="dimmed">
-                        Your personalized ASL learning journey
-                    </Text>
+
+                <div style={{ paddingTop: 50 }}>
+                    <Group align="center" gap="md" mb="md">
+                        <ThemeIcon size="xl" color="red.6" variant="light">
+                            <IconBook size={28} />
+                        </ThemeIcon>
+                        <div>
+                            <Title order={1} c="red.6" fw={700}>
+                                Learning Corner
+                            </Title>
+                            <Text size="lg" c="dimmed">
+                                Your personalized ASL learning journey
+                            </Text>
+                        </div>
+                    </Group>
                 </div>
 
                 <Card p="md" style={{ backgroundColor: "var(--color-card)" }}>
@@ -458,9 +466,9 @@ const LearningCornerPage = memo(() => {
 
                                                         <Progress value={
                                                             item.id === 1 ? (lessonScores.m0l1p ?? 0) / 3 * 100 :
-                                                            item.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
-                                                            item.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
-                                                            item.progress
+                                                                item.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
+                                                                    item.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
+                                                                        item.progress
                                                         } mb="md" color="var(--color-primary)" size="lg" />
 
                                                         <Group>
@@ -504,9 +512,9 @@ const LearningCornerPage = memo(() => {
                                 const currentLesson = updatedLearningPath.find(lesson => lesson.status === "current");
                                 if (currentLesson) {
                                     const progressValue = currentLesson.id === 1 ? (lessonScores.m0l1p ?? 0) / 3 * 100 :
-                                                       currentLesson.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
-                                                       currentLesson.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
-                                                       currentLesson.progress;
+                                        currentLesson.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
+                                            currentLesson.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
+                                                currentLesson.progress;
                                     return (
                                         <>
                                             <Text fw={600} mb="xs">{currentLesson.title}</Text>
@@ -546,13 +554,13 @@ const LearningCornerPage = memo(() => {
                                 const weeklyGoal = Math.min(7, totalLessons); // Cap at 7 or total available lessons
                                 const progressPercentage = (completedLessonsCount / weeklyGoal) * 100;
                                 const remainingLessons = Math.max(0, weeklyGoal - completedLessonsCount);
-                                
+
                                 return (
                                     <>
                                         <Text fw={600} mb="xs">{completedLessonsCount} of {weeklyGoal} lessons</Text>
                                         <Progress value={Math.min(100, progressPercentage)} mb="md" color="var(--color-accent)" />
                                         <Text size="sm" c="dimmed">
-                                            {remainingLessons > 0 
+                                            {remainingLessons > 0
                                                 ? `${remainingLessons} more lesson${remainingLessons === 1 ? '' : 's'} to reach your goal!`
                                                 : "Weekly goal completed! 🎉"
                                             }

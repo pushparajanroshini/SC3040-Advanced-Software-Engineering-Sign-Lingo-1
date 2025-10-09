@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box } from "@mantine/core";
-import { IconVideo, IconUpload, IconVolume, IconCamera, IconCheck, IconX, IconPhoto } from "@tabler/icons-react";
+import { Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box, ThemeIcon, Container } from "@mantine/core";
+import { IconMonkeybar, IconVideo, IconUpload, IconCamera, IconCheck, IconX, IconPhoto } from "@tabler/icons-react";
 import { useState, useRef, useEffect } from "react";
 import { apiClient } from "@/lib/api";
 
@@ -24,7 +24,7 @@ export default function GestureAppPage() {
     const [isWebcamActive, setIsWebcamActive] = useState(false);
     const [isWebcamLoading, setIsWebcamLoading] = useState(false);
     const [showWebcamPreview, setShowWebcamPreview] = useState(false);
-    
+
     // Refs
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,29 +41,29 @@ export default function GestureAppPage() {
         console.log("Starting webcam...");
         setIsWebcamLoading(true);
         setError(null);
-        
+
         try {
             // Stop any existing stream first
             if (streamRef.current) {
                 streamRef.current.getTracks().forEach(track => track.stop());
                 streamRef.current = null;
             }
-            
+
             // Request webcam access
-            const stream = await navigator.mediaDevices.getUserMedia({ 
-                video: { 
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: {
                     width: { ideal: 640 },
                     height: { ideal: 480 },
-                    facingMode: 'user' 
-                } 
+                    facingMode: 'user'
+                }
             });
-            
+
             console.log("Webcam stream obtained:", stream);
             streamRef.current = stream;
-            
+
             // Wait for next tick to ensure video element is rendered
             await new Promise(resolve => setTimeout(resolve, 100));
-            
+
             // Get video element
             const videoElement = videoRef.current;
             if (!videoElement) {
@@ -72,14 +72,14 @@ export default function GestureAppPage() {
                 setIsWebcamLoading(false);
                 return;
             }
-            
+
             console.log("Video element found:", videoElement);
-            
+
             // Set up video element
             videoElement.srcObject = stream;
             videoElement.muted = true;
             videoElement.playsInline = true;
-            
+
             // Set up event listeners
             const handleVideoReady = () => {
                 console.log("Video is ready to play");
@@ -87,18 +87,18 @@ export default function GestureAppPage() {
                 setIsWebcamActive(true);
                 setShowWebcamPreview(true);
             };
-            
+
             const handleVideoError = (e: Event) => {
                 console.error("Video error:", e);
                 setError("Failed to load video stream");
                 setIsWebcamLoading(false);
             };
-            
+
             // Add event listeners
             videoElement.addEventListener('loadedmetadata', handleVideoReady);
             videoElement.addEventListener('canplay', handleVideoReady);
             videoElement.addEventListener('error', handleVideoError);
-            
+
             // Play the video
             try {
                 await videoElement.play();
@@ -108,7 +108,7 @@ export default function GestureAppPage() {
                 // Still try to show the video even if play() fails
                 handleVideoReady();
             }
-            
+
             // Fallback timeout
             setTimeout(() => {
                 if (isWebcamLoading) {
@@ -118,11 +118,11 @@ export default function GestureAppPage() {
                     setShowWebcamPreview(true);
                 }
             }, 2000);
-            
+
         } catch (err) {
             console.error("Webcam access error:", err);
             let errorMessage = "Unable to access webcam. ";
-            
+
             if (err instanceof Error) {
                 if (err.name === 'NotAllowedError') {
                     errorMessage += "Please allow camera access and try again.";
@@ -134,7 +134,7 @@ export default function GestureAppPage() {
                     errorMessage += `Error: ${err.message}`;
                 }
             }
-            
+
             setError(errorMessage);
             setIsWebcamLoading(false);
         }
@@ -142,22 +142,22 @@ export default function GestureAppPage() {
 
     const handleCaptureImage = () => {
         console.log("Attempting to capture image...");
-        
+
         const videoElement = videoRef.current;
         const canvasElement = canvasRef.current;
-        
+
         if (!videoElement || !canvasElement) {
             console.error("Video or canvas element not available");
             setError("Camera not ready. Please try again.");
             return;
         }
-        
+
         if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
             console.error("Video dimensions not ready:", videoElement.videoWidth, videoElement.videoHeight);
             setError("Video not ready. Please wait for camera to load completely.");
             return;
         }
-        
+
         try {
             const context = canvasElement.getContext('2d');
             if (!context) {
@@ -165,14 +165,14 @@ export default function GestureAppPage() {
                 setError("Failed to capture image. Please try again.");
                 return;
             }
-            
+
             // Set canvas dimensions to match video
             canvasElement.width = videoElement.videoWidth;
             canvasElement.height = videoElement.videoHeight;
-            
+
             // Draw video frame to canvas
             context.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
-            
+
             // Convert to blob and create file
             canvasElement.toBlob((blob) => {
                 if (blob) {
@@ -187,7 +187,7 @@ export default function GestureAppPage() {
                     setError("Failed to capture image. Please try again.");
                 }
             }, 'image/png', 0.9);
-            
+
         } catch (error) {
             console.error("Error capturing image:", error);
             setError("Failed to capture image. Please try again.");
@@ -201,11 +201,11 @@ export default function GestureAppPage() {
                 setError("Please select a valid image file.");
                 return;
             }
-            
+
             setImageFile(file);
             setShowWebcamPreview(false); // Hide webcam when uploading file
             setError(null); // Clear any previous errors
-            
+
             const reader = new FileReader();
             reader.onload = (e) => {
                 setCapturedImage(e.target?.result as string);
@@ -250,7 +250,7 @@ export default function GestureAppPage() {
 
     const stopWebcam = () => {
         console.log("Stopping webcam...");
-        
+
         // Stop all tracks
         if (streamRef.current) {
             streamRef.current.getTracks().forEach(track => {
@@ -259,17 +259,17 @@ export default function GestureAppPage() {
             });
             streamRef.current = null;
         }
-        
+
         // Clear video element
         if (videoRef.current) {
             videoRef.current.srcObject = null;
         }
-        
+
         // Reset states
         setIsWebcamActive(false);
         setShowWebcamPreview(false);
         setIsWebcamLoading(false);
-        
+
         console.log("Webcam stopped");
     };
 
@@ -289,7 +289,7 @@ export default function GestureAppPage() {
         setImageFile(null);
         setShowWebcamPreview(true);
         setError(null);
-        
+
         // Re-enable webcam if not already active
         if (!isWebcamActive && !isWebcamLoading) {
             handleEnableWebcam();
@@ -297,7 +297,23 @@ export default function GestureAppPage() {
     };
 
     return (
-        <div>
+        <Container size="xl">
+            <div style={{ paddingTop: 50 }}>
+                <Group align="center" gap="md" mb="md">
+                    <ThemeIcon size="xl" color="red.6" variant="light">
+                        <IconMonkeybar size={28} />
+                    </ThemeIcon>
+                    <div>
+                        <Title order={1} c="red.6" fw={700}>
+                            Playground
+                        </Title>
+                        <Text size="lg" c="dimmed">
+                            Experiment with AI
+                        </Text>
+                    </div>
+                </Group>
+            </div>
+
             <Group grow justify="center" mt="md">
                 {/* Input Card */}
                 <Card withBorder radius="md" p="sm" style={{ height: 800, justifyContent: 'center', margin: 10 }}>
@@ -312,16 +328,16 @@ export default function GestureAppPage() {
                             <Box style={{ position: 'relative', width: '300px', height: '200px' }}>
                                 {/* Captured Image Preview */}
                                 {capturedImage && !showWebcamPreview && (
-                                    <Image 
-                                        src={capturedImage} 
-                                        alt="Captured ASL sign" 
-                                        style={{ 
-                                            objectFit: "contain", 
-                                            width: "100%", 
+                                    <Image
+                                        src={capturedImage}
+                                        alt="Captured ASL sign"
+                                        style={{
+                                            objectFit: "contain",
+                                            width: "100%",
                                             height: "100%",
                                             border: "2px solid #e0e0e0",
                                             borderRadius: "8px"
-                                        }} 
+                                        }}
                                     />
                                 )}
 
@@ -392,10 +408,10 @@ export default function GestureAppPage() {
                             <Stack align="center" spacing="sm">
                                 {/* Webcam Controls */}
                                 {!isWebcamActive && !showWebcamPreview && (
-                                <Button
-                                    leftSection={<IconVideo size={18} />}
-                                    onClick={handleEnableWebcam}
-                                    variant="filled"
+                                    <Button
+                                        leftSection={<IconVideo size={18} />}
+                                        onClick={handleEnableWebcam}
+                                        variant="filled"
                                         size="md"
                                         loading={isWebcamLoading}
                                         disabled={isWebcamLoading}
@@ -448,7 +464,7 @@ export default function GestureAppPage() {
                                             color="red"
                                         >
                                             Remove Image
-                                </Button>
+                                        </Button>
                                     </Group>
                                 )}
 
@@ -550,7 +566,7 @@ export default function GestureAppPage() {
                                     >
                                         Successfully analyzed your ASL sign!
                                     </Alert>
-                                    
+
                                     <Box style={{ flex: 1, minHeight: 0 }}>
                                         <Textarea
                                             label="Analysis Results"
@@ -559,7 +575,7 @@ export default function GestureAppPage() {
                                             minRows={6}
                                             maxRows={6}
                                             autosize={false}
-                                            style={{ 
+                                            style={{
                                                 fontFamily: 'monospace',
                                                 fontSize: '14px',
                                                 lineHeight: '1.4',
@@ -601,6 +617,6 @@ export default function GestureAppPage() {
                     </Card.Section>
                 </Card>
             </Group>
-        </div>
+        </Container>
     );
 }

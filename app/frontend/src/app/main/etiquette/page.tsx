@@ -25,6 +25,7 @@ import {
     IconUsers,
     IconHeart,
     IconBook,
+    IconUserHeart,
     IconExternalLink,
     IconBulb,
     IconStar,
@@ -93,25 +94,25 @@ export default function BasicsEtiquettePage() {
         {
             category: "Online Learning",
             items: [
-                { name: "ASL University", url: "#", description: "Comprehensive online ASL lessons" },
-                { name: "Signing Savvy", url: "#", description: "ASL dictionary with video demonstrations" },
-                { name: "Handspeak", url: "#", description: "ASL dictionary and cultural information" },
+                { name: "ASL University", url: "https://www.lifeprint.com/asl101/pages-layout/index.htm", description: "Comprehensive online ASL lessons" },
+                { name: "Signing Savvy", url: "https://www.signingsavvy.com/", description: "ASL dictionary with video demonstrations" },
+                { name: "Handspeak", url: "https://www.handspeak.com/", description: "ASL dictionary and cultural information" },
             ],
         },
         {
             category: "Mobile Apps",
             items: [
-                { name: "The ASL App", url: "#", description: "Interactive ASL learning on mobile" },
-                { name: "ASL Dictionary", url: "#", description: "Quick reference for signs" },
-                { name: "SignSchool", url: "#", description: "Structured ASL curriculum" },
+                { name: "The ASL App", url: "https://theaslapp.com/", description: "Interactive ASL learning on mobile" },
+                { name: "ASL Dictionary", url: "https://www.signasl.org/", description: "Quick reference for signs" },
+                { name: "SignSchool", url: "https://www.signschool.com/", description: "Structured ASL curriculum" },
             ],
         },
         {
             category: "Books & Materials",
             items: [
-                { name: "A Basic Course in ASL", url: "#", description: "Comprehensive textbook series" },
-                { name: "Deaf Culture Guide", url: "#", description: "Understanding Deaf community" },
-                { name: "ASL Grammar Workbook", url: "#", description: "Practice exercises and rules" },
+                { name: "A Basic Course in ASL", url: "https://archive.org/details/basiccourseiname0000hump_c3h1", description: "Comprehensive textbook series" },
+                { name: "Deaf Culture Guide", url: "https://www.startasl.com/deaf-culture/", description: "Understanding Deaf community" },
+                { name: "ASL Grammar Workbook", url: "https://www.amazon.sg/ASL-Grammar-Workbook-Rochelle-Barlow/dp/1720953562", description: "Practice exercises and rules" },
             ],
         },
     ]
@@ -135,7 +136,7 @@ export default function BasicsEtiquettePage() {
                 <div style={{ paddingTop: 50 }}>
                     <Group align="center" gap="md" mb="md">
                         <ThemeIcon size="xl" color="red.6" variant="light">
-                            <IconBook size={28} />
+                            <IconUserHeart size={28} />
                         </ThemeIcon>
                         <div>
                             <Title order={1} c="red.6" fw={700}>
@@ -327,121 +328,3 @@ export default function BasicsEtiquettePage() {
 
     )
 }
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// "use client"
-
-// import { ScrollArea, Title, Card, Group, Image, Anchor, Accordion, List } from "@mantine/core";
-// import classes from "./etiquette.module.css"
-
-// const introduction = [
-//     {
-//         emoji: '🍎',
-//         question: 'What is American Sign Language (ASL)?',
-//         answer:
-//             'American Sign Language (ASL) is a visual language used mainly in the United States and parts of Canada. It is a complete, natural language with its own unique grammar, syntax, and vocabulary, distinct from English. ASL is expressed through the movement and configuration of the hands, combined with facial expressions and body language, which are essential components for conveying meaning. Unlike spoken languages, which use sound, ASL relies on visual cues processed by the eyes, making it a fully expressive language that grows and evolves over time. ASL is the primary language for many Deaf and hard-of-hearing individuals and is used by some hearing people as well.',
-//     },
-//     {
-//         emoji: '🍌',
-//         question: 'Importance of ASL in Deaf Culture and Communication',
-//         answer:
-//             'ASL is much more than a means of communication; it is a fundamental part of Deaf culture and identity. It provides access to language, education, and social connections within the Deaf community. ASL fosters a sense of belonging and cultural pride among Deaf individuals. Because it is a shared language, it supports the transmission of cultural values, stories, traditions, and history. Respecting and using ASL correctly is crucial to communicating respectfully with Deaf people and acknowledging their rich cultural heritage. ASL also enables full participation in everyday life, education, and professional environments for Deaf individuals, promoting inclusion and equality.',
-//     },
-//     {
-//         emoji: '🥦',
-//         question: 'Differences Between ASL and Other Sign Languages',
-//         answer:
-//             'There is no universal sign language. Each country or region tends to have its own unique sign language, similar to spoken languages. Although ASL is widely used in the United States and parts of Canada, it is different from British Sign Language (BSL), French Sign Language (LSF), and other sign languages worldwide. For example, BSL and ASL are mutually unintelligible despite both being used in English-speaking countries. ASL originated in the early 19th century and developed from the mixing of local sign systems with French Sign Language influences, making it distinct from other sign languages that evolved separately. Each sign language has its own grammar, vocabulary, and cultural context.',
-//     },
-// ];
-
-// export default function Etiquette() {
-//     const items = introduction.map((item) => (
-//         <Accordion.Item key={item.question} value={item.question}>
-//             <Accordion.Control icon={item.emoji}>{item.question}</Accordion.Control>
-//             <Accordion.Panel>{item.answer}</Accordion.Panel>
-//         </Accordion.Item>
-//     ));
-
-//     return (
-//         <div>
-//             <ScrollArea h={1000}>
-//                 <Card withBorder radius="md" p="md">
-//                     <Title order={1} ta="center">Basics and Etiquette</Title>
-
-//                     <Card.Section className={classes.card}>
-//                         <Title order={3}>Introduction to ASL</Title>
-//                         <Accordion variant="separated" defaultValue="Apples" style={{ padding: 20 }}>
-//                             {items}
-//                         </Accordion>
-//                     </Card.Section>
-
-//                     <Card.Section className={classes.card}>
-//                         <Title order={3}>ASL Alphabet Chart</Title>
-//                         <Image src="/asl-signs.png" height={500} style={{ objectFit: 'contain', width: '100%' }} alt="ASL signs" />
-//                     </Card.Section>
-
-//                     <Card.Section className={classes.card}>
-//                         <Title order={3}>ASL Etiquette and Cultural Tips</Title>
-//                         <List spacing="sm" size="md" withPadding style={{ padding: 20 }}>
-//                             <List.Item>Always get the attention of the Deaf person before signing (tapping or waving).</List.Item>
-//                             <List.Item>Do not shout or speak loudly – ASL is visual.</List.Item>
-//                             <List.Item>Use appropriate eye contact.</List.Item>
-//                             <List.Item>Don’t interrupt when someone is signing.</List.Item>
-//                             <List.Item>Avoid using the term “sign language” to refer only to ASL; it is a distinct language.</List.Item>
-//                             <List.Item>Respect personal space while signing.</List.Item>
-//                             <List.Item>Understand the difference between Deaf culture and hearing culture.</List.Item>
-//                         </List>
-//                     </Card.Section>
-
-//                     <Group>
-//                         <Card.Section className={classes.card}>
-//                             <Title order={3}>Practice Tips for Learners</Title>
-//                             <List spacing="sm" size="md" withPadding style={{ padding: 20 }}>
-//                                 <List.Item>Practice regularly in front of a mirror.</List.Item>
-//                                 <List.Item>Use videos and live conversations to practice.</List.Item>
-//                                 <List.Item>Join Deaf community events or ASL groups.</List.Item>
-//                                 <List.Item>Be patient and open to learning from mistakes.</List.Item>
-//                             </List>
-//                         </Card.Section>
-
-//                         <Card.Section className={classes.card}>
-//                             <Title order={3}>Resources and Links</Title>
-//                             <List spacing="sm" size="md" withPadding>
-//                                 <List.Item>
-//                                     <Anchor href="https://www.startasl.com/" target="_blank" rel="noopener noreferrer">
-//                                         Start ASL - Comprehensive American Sign Language lessons
-//                                     </Anchor>
-//                                 </List.Item>
-//                                 <List.Item>
-//                                     <Anchor href="https://www.lifeprint.com/" target="_blank" rel="noopener noreferrer">
-//                                         Lifeprint ASL University - Free ASL resources and courses
-//                                     </Anchor>
-//                                 </List.Item>
-//                                 <List.Item>
-//                                     <Anchor href="https://www.handspeak.com/" target="_blank" rel="noopener noreferrer">
-//                                         Handspeak - ASL dictionaries and educational videos
-//                                     </Anchor>
-//                                 </List.Item>
-//                                 <List.Item>
-//                                     <Anchor href="https://www.nad.org/resources/american-sign-language/" target="_blank" rel="noopener noreferrer">
-//                                         National Association of the Deaf - ASL information and advocacy
-//                                     </Anchor>
-//                                 </List.Item>
-//                                 <List.Item>
-//                                     <Anchor href="https://www.aslpro.com/" target="_blank" rel="noopener noreferrer">
-//                                         ASLPro - Video dictionary and sign language quizzes
-//                                     </Anchor>
-//                                 </List.Item>
-//                             </List>
-//                         </Card.Section>
-//                     </Group>
-
-
-
-//                 </Card>
-//             </ScrollArea>
-//         </div>
-//     );
-// }

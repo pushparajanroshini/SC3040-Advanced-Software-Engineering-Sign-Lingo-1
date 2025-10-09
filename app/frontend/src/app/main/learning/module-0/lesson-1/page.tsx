@@ -65,7 +65,7 @@ async function addLessonScore(userId: string, points: number) {
   const lessonScore = userData.m0l1 ?? 0;
   const lessonCount = userData.lessons ?? 0;
 
-   // First-time attempt only adds to total score
+  // First-time attempt only adds to total score
   const isFirstAttempt = lessonScore === 0;
   const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
 
@@ -87,7 +87,7 @@ async function addLessonScore(userId: string, points: number) {
 }
 
 /* ---------- LESSON DATA ---------- */
-const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
+const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"];
 
 type Asset = { img: string; video: string };
 // Build asset URLs from Supabase public storage bucket (replace <letter> with the letter)
@@ -95,14 +95,14 @@ type Asset = { img: string; video: string };
 // Example: https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/A.mov
 const ASSETS: Record<string, Asset> = letters.reduce((acc, l) => {
   const encoded = encodeURIComponent(l);
-  acc[l] = { 
+  acc[l] = {
     img: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/${encoded}.jpg`,
     video: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/${encoded}.MOV`
   };
   return acc;
 }, {} as Record<string, Asset>);
 
-const PLACEHOLDER = { 
+const PLACEHOLDER = {
   img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=No+Image`,
   video: `https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4`
 };
@@ -206,7 +206,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
     <Card mt="xl" p="xl" radius="lg" shadow="md">
       <Title order={3} mb="md">Game 1 – Match the Signs!</Title>
       <Text size="sm" mb="sm">
-        T Drag each sign onto its matching letter. Double-click to remove a card before checking.
+        Drag each sign onto its matching letter. Double-click to remove a card before checking.
       </Text>
 
       <div
@@ -217,7 +217,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
           marginBottom: "1rem",
         }}
       >
-  {bins.map((b) => {
+        {bins.map((b) => {
           const borderColor = checked
             ? b.placed
               ? b.placed === b.letter
@@ -230,7 +230,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
               key={b.letter}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => onDrop(e, b.letter)}
-                    onDoubleClick={() => !checked && removeFromBin(b.letter)}
+              onDoubleClick={() => !checked && removeFromBin(b.letter)}
               style={{
                 border: borderColor,
                 borderRadius: "12px",
@@ -241,7 +241,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
             >
               <Text fw={600}>{b.letter}</Text>
               <div style={{ height: "90px", position: "relative" }}>
-                    {b.placed ? (
+                {b.placed ? (
                   <>
                     <img
                       src={getAsset(b.placed).img}
@@ -306,28 +306,28 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
       <Group mb="md" wrap="wrap">
         {tiles.map((t) => (
           <img
-          key={t}
-          src={getAsset(t).img}
-          alt={t}
-              crossOrigin="anonymous"
-              onError={(e) => {
-                const el = e.currentTarget as HTMLImageElement;
-                console.warn("Tile image failed to load, falling back:", el.src);
-                if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
-              }}
-              draggable={!checked}
-              onDragStart={(e) => onDragStart(e, t)}
-              style={{
-                width: "100px",
-                height: "80px",
-                borderRadius: "8px",
-                border: "1px solid #ccc",
-                cursor: checked ? "not-allowed" : "grab",
-                background: "#fff",
-                userSelect: 'none',
-                touchAction: 'manipulation',
-              }}
-            />
+            key={t}
+            src={getAsset(t).img}
+            alt={t}
+            crossOrigin="anonymous"
+            onError={(e) => {
+              const el = e.currentTarget as HTMLImageElement;
+              console.warn("Tile image failed to load, falling back:", el.src);
+              if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+            }}
+            draggable={!checked}
+            onDragStart={(e) => onDragStart(e, t)}
+            style={{
+              width: "70px",
+              height: "80px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
+              cursor: checked ? "not-allowed" : "grab",
+              background: "#fff",
+              userSelect: 'none',
+              touchAction: 'manipulation',
+            }}
+          />
         ))}
       </Group>
 
@@ -402,10 +402,10 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
     console.log("Starting webcam...");
     setIsWebcamLoading(true);
     setError(null);
-    
+
     // First, ensure video element is rendered in DOM
     setShowWebcamPreview(true);
-    
+
     // Use React's state update queue and double wait to ensure DOM rendering
     await new Promise(resolve => setTimeout(resolve, 100));
     await new Promise(resolve => {
@@ -426,7 +426,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       console.log("Looking for video element:", videoElement);
       console.log("Video ref current:", videoRef.current);
       console.log("DOM query video elements:", document.querySelectorAll('video'));
-      
+
       if (!videoElement) {
         console.error("Video element not found in DOM");
         console.error("Available video elements:", document.querySelectorAll('video'));
@@ -1054,11 +1054,11 @@ export default function Lesson1Page() {
   const [userId, setUserId] = useState<string | null>(null);
   const [scoreUpdated, setScoreUpdated] = useState(false);
 
-   // ✅ Declare these BEFORE useEffect
+  // ✅ Declare these BEFORE useEffect
   const [dragDropScore, setDragDropScore] = useState(0);
   const [cameraScore, setCameraScore] = useState(0);
-  
-   // Get user ID from Supabase Auth on page load
+
+  // Get user ID from Supabase Auth on page load
   useEffect(() => {
     (async () => {
       const { data: { user }, error } = await supabase.auth.getUser();
@@ -1067,7 +1067,7 @@ export default function Lesson1Page() {
     })();
   }, []);
 
-   // update score once when lesson done
+  // update score once when lesson done
   useEffect(() => {
     if (stage === "done" && userId && !scoreUpdated) {
       const totalPoints = dragDropScore + cameraScore; // sum of both games
@@ -1095,7 +1095,7 @@ export default function Lesson1Page() {
           console.warn("Error stopping camera streams:", err);
         }
       };
-      
+
       // Use a small delay to ensure the component has fully unmounted
       const timeoutId = setTimeout(stopAllCameras, 100);
       return () => clearTimeout(timeoutId);
@@ -1114,7 +1114,7 @@ export default function Lesson1Page() {
       const img = new window.Image();
       img.crossOrigin = 'anonymous';
       img.src = getAsset(l).img;
-      img.onload = () => {/* cached */};
+      img.onload = () => {/* cached */ };
       img.onerror = () => console.warn('Preload failed for', img.src);
       imgs.push(img);
     });
@@ -1124,13 +1124,13 @@ export default function Lesson1Page() {
 
   // When DragDrop finishes
   if (stage === "dragdrop")
-    return <DragDropGame 
-              letters={["A","B","C","D","E"]} 
-              onDone={async (score:number) => {
-              setDragDropScore(score);
-              setStage("camera");
-              if (userId) await updateLessonProgress(userId, 2); // first game done
-          }}  />;
+    return <DragDropGame
+      letters={["A", "B", "C", "D", "E"]}
+      onDone={async (score: number) => {
+        setDragDropScore(score);
+        setStage("camera");
+        if (userId) await updateLessonProgress(userId, 2); // first game done
+      }} />;
 
   // When CameraRecap finishes
   if (stage === "camera")
@@ -1145,15 +1145,15 @@ export default function Lesson1Page() {
         }
       }} />;
 
-  
+
   if (stage === "done") {
     const totalScore = dragDropScore + cameraScore;
 
     // ⭐ Determine star rating
     const stars =
       totalScore >= 15 ? 3 :
-      totalScore >= 10 ? 2 :
-      totalScore >= 5 ? 1 : 0;
+        totalScore >= 10 ? 2 :
+          totalScore >= 5 ? 1 : 0;
 
     // Create star icons (🟡 = earned, ⚫ = not earned)
     const starIcons = [...Array(3)].map((_, i) => (
@@ -1210,7 +1210,7 @@ export default function Lesson1Page() {
                   <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
                   <Text size="sm" c="dimmed">5 or more points</Text>
                 </div>
-              </div>  
+              </div>
 
             </div>
 
@@ -1284,9 +1284,9 @@ export default function Lesson1Page() {
                 console.warn('Main lesson img error, falling back:', el.src);
                 if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
               }}
-              style={{ 
-                borderRadius: "12px", 
-                width: "100%", 
+              style={{
+                borderRadius: "12px",
+                width: "100%",
                 height: "280px",
                 objectFit: "contain"
               }}
@@ -1312,9 +1312,9 @@ export default function Lesson1Page() {
               onLoadStart={() => {
                 console.log(`Loading video for letter ${currentLetter}:`, getAsset(currentLetter).video);
               }}
-              style={{ 
-                borderRadius: "12px", 
-                width: "100%", 
+              style={{
+                borderRadius: "12px",
+                width: "100%",
                 height: "280px",
                 objectFit: "cover"
               }}

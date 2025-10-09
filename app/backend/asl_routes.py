@@ -104,7 +104,7 @@ async def analyze_asl_sign(
         
         # Send request to OpenRouter
         completion = client.chat.completions.create(
-            model="openai/gpt-4o-mini",  # Use a valid OpenRouter model
+            model="gpt-4.1-2025-04-14",  # Use a valid OpenRouter model
             messages=[
                 {
                     "role": "user",
@@ -129,7 +129,7 @@ async def analyze_asl_sign(
             "analysis": analysis_result,
             "letter_range": letter_range,
             "user_id": current_user["id"],
-            "model_used": "openai/gpt-4o-mini"
+            "model_used": "gpt-4.1-2025-04-14"
         }
         
     except HTTPException:

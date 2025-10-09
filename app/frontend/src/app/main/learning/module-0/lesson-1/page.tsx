@@ -7,6 +7,18 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { IconHeart } from "@tabler/icons-react";
 
+// TypeScript interfaces for CameraRecap
+interface CameraRecapProps {
+  letters: string[];
+  onDone: (score: number) => void;
+}
+
+interface ASLAnalysisResult {
+  analysis: string;
+  letter_range: string;
+  model_used: string;
+}
+
 //supabase
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -382,6 +394,17 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
     console.log("Starting webcam...");
     setIsWebcamLoading(true);
     setError(null);
+    
+    // First, ensure video element is rendered in DOM
+    setShowWebcamPreview(true);
+    
+    // Use React's state update queue and double wait to ensure DOM rendering
+    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => {
+      // Force a re-render and wait for next tick
+      setShowWebcamPreview(true);
+      setTimeout(resolve, 500); // Longer wait for DOM
+    });
 
     try {
       // Stop any existing stream first
@@ -389,6 +412,25 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
         streamRef.current.getTracks().forEach(track => track.stop());
         streamRef.current = null;
       }
+
+      // Get video element with enhanced checking
+      const videoElement = videoRef.current;
+      console.log("Looking for video element:", videoElement);
+      console.log("Video ref current:", videoRef.current);
+      console.log("DOM query video elements:", document.querySelectorAll('video'));
+      
+      if (!videoElement) {
+        console.error("Video element not found in DOM");
+        console.error("Available video elements:", document.querySelectorAll('video'));
+        console.error("showWebcamPreview state:", showWebcamPreview);
+        console.error("isWebcamActive state:", isWebcamActive);
+        setError("Video element not available. Please refresh the page and try again.");
+        setIsWebcamLoading(false);
+        setShowWebcamPreview(false);
+        return;
+      }
+
+      console.log("Video element found successfully:", videoElement);
 
       // Request webcam access
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -401,18 +443,6 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
 
       console.log("Webcam stream obtained:", stream);
       streamRef.current = stream;
-
-      // Wait for next tick to ensure video element is rendered
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Get video element
-      const videoElement = videoRef.current;
-      if (!videoElement) {
-        console.error("Video element not found in DOM");
-        setError("Video element not available. Please try again.");
-        setIsWebcamLoading(false);
-        return;
-      }
 
       console.log("Video element found:", videoElement);
 
@@ -695,7 +725,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
                 )}
 
                 {/* Webcam Video Preview */}
-                {showWebcamPreview && isWebcamActive && (
+                {showWebcamPreview && (
                   <video
                     ref={videoRef}
                     autoPlay
@@ -760,7 +790,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
               {/* Controls */}
               <Stack align="center" spacing="sm">
                 {/* Webcam Controls */}
-                {!isWebcamActive && !showWebcamPreview && (
+                {!showWebcamPreview && (
                   <Button
                     leftSection={<IconVideo size={18} />}
                     onClick={handleEnableWebcam}
@@ -774,7 +804,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
                 )}
 
                 {/* Webcam Active Controls */}
-                {showWebcamPreview && isWebcamActive && (
+                {showWebcamPreview && isWebcamActive && !isWebcamLoading && (
                   <Group>
                     <Button
                       leftSection={<IconCamera size={18} />}
@@ -980,26 +1010,25 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
         </Card>
       </Group>
 
-      {/* Skip Button - Centered between containers */}
+      {/* Conditional Button - Skip OR Next */}
       <Group mt="md" justify="center">
-        <Button
-          onClick={next}
-          variant="outline"
-          color="green"
-          size="md"
-        >
-          {index === letters.length - 1 ? "Skip to Finish" : `Skip Question ${index + 1}`}
-        </Button>
-      </Group>
-
-      {/* Next Button */}
-      {(analysisResult || error) && (
-        <Group mt="md" justify="center">
+        {(analysisResult || error) ? (
+          /* Show Next button when analysis is complete or there's an error */
           <Button color="green" onClick={next}>
             {index === letters.length - 1 ? "Finish" : "Next"}
           </Button>
-        </Group>
-      )}
+        ) : (
+          /* Show Skip button when no analysis has been done yet */
+          <Button
+            onClick={next}
+            variant="outline"
+            color="green"
+            size="md"
+          >
+            {index === letters.length - 1 ? "Skip to Finish" : `Skip Question ${index + 1}`}
+          </Button>
+        )}
+      </Group>
     </div>
   );
 }

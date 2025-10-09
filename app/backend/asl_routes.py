@@ -129,7 +129,7 @@ async def analyze_asl_sign(
             "analysis": analysis_result,
             "letter_range": letter_range,
             "user_id": current_user["id"],
-            "model_used": "gpt-4.1-2025-04-14"
+            "model_used": "gpt-5-nano-2025-08-07"
         }
         
     except HTTPException:

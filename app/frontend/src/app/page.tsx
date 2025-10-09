@@ -1,9 +1,12 @@
 import { AuthenticationPage } from "./auth/auth";
+import { AuthRedirect } from "@/components/AuthRedirect";
 
 export default function Home() {
   return (
-    <div className="authentication-box" >
-      <AuthenticationPage />
-    </div>
+    <AuthRedirect>
+      <div className="authentication-box" >
+        <AuthenticationPage />
+      </div>
+    </AuthRedirect>
   );
 }

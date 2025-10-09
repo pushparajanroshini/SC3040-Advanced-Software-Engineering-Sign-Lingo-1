@@ -1,7 +1,8 @@
 "use client"
 
 import { createClient } from "@supabase/supabase-js"; //supaj
-import { useEffect, useState } from "react"; //supaj
+import { useEffect, useState, memo, useMemo, useCallback } from "react"; //supaj
+import { LeaderboardSkeleton } from "@/components/SkeletonLoader";
 
 import {
   Container,
@@ -43,17 +44,16 @@ const supabase = createClient(
 );
 
 
-export default function LeaderboardPage() {
+const LeaderboardPage = memo(() => {
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  
   // ✅ Fetch data from your backend API instead of Supabase
   useEffect(() => {
   const fetchLeaderboard = async () => {
     try {
       const response = await fetch("https://sc3040-backend.onrender.com/api/leaderboard");
       const data = await response.json();
-
-      console.log("Leaderboard data from backend:", data);
 
       // ✅ The array is inside data.items
       if (Array.isArray(data.items)) {
@@ -71,44 +71,23 @@ export default function LeaderboardPage() {
   };
 
   fetchLeaderboard();
-  // ✅ Fetch data from Supabase
-
-  /* from supa directly
-  useEffect(() => {
-    const fetchData = async () => {
-      const { data, error } = await supabase
-        .from("users")
-        .select("*")
-        .order("score", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching leaderboard:", error);
-      } else {
-        console.log("Leaderboard data:", data); // ← check this
-        setAllUsers(data);
-      }
-      setLoading(false);
-    };
-
-    fetchData();
-    */
   }, []);
 
-  // ✅ Derived data
-  const topUsers = allUsers.slice(0, 3);
+  // ✅ Derived data - memoized for performance
+  const topUsers = useMemo(() => allUsers.slice(0, 3), [allUsers]);
 
 
 //removed default all users
 //removed default top users
 
-  const achievements = [
+  const achievements = useMemo(() => [
     { icon: IconFlame, label: "Fire Streak", count: 28, color: "orange" },
     { icon: IconTarget, label: "Perfect Games", count: 15, color: "green" },
     { icon: IconStar, label: "Daily Goals", count: 45, color: "yellow" },
     { icon: IconBolt, label: "Speed Rounds", count: 32, color: "blue" },
-  ]
+  ], []);
 
-  const getRankIcon = (rank: number) => {
+  const getRankIcon = useCallback((rank: number) => {
     switch (rank) {
       case 1:
         return <IconCrown size={24} color="gold" />
@@ -123,9 +102,9 @@ export default function LeaderboardPage() {
           </Text>
         )
     }
-  }
+  }, []);
 
-  const getChangeIcon = (change: string) => {
+  const getChangeIcon = useCallback((change: string) => {
     switch (change) {
       case "up":
         return <IconChevronUp size={16} color="green" />
@@ -134,6 +113,10 @@ export default function LeaderboardPage() {
       default:
         return null
     }
+  }, []);
+
+  if (loading) {
+    return <LeaderboardSkeleton />;
   }
 
   return (
@@ -386,5 +369,9 @@ export default function LeaderboardPage() {
       </Stack>
     </Container>
   )
-}
+});
+
+LeaderboardPage.displayName = 'LeaderboardPage';
+
+export default LeaderboardPage;
 

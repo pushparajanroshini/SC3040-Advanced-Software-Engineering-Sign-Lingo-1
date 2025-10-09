@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -13,15 +13,10 @@ import {
   IconLogout,
   IconSettings,
 } from '@tabler/icons-react';
-import { Code, Group } from '@mantine/core';
-import { createClient } from '@supabase/supabase-js';
+import { Code, Group, Button, Loader } from '@mantine/core';
+import { useAuth } from '@/contexts/AuthContext';
+import { notifications } from '@mantine/notifications';
 import classes from './navbar.module.css';
-
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || ''
-);
 
 const data = [
   { link: '/main/progress', label: 'Progress Dashboard', icon: IconBellRinging },
@@ -31,9 +26,11 @@ const data = [
   { link: '/main/playground', label: 'Playground', icon: IconBrain },
 ];
 
-export function Navbar() {
+const Navbar = memo(() => {
   const [active, setActive] = useState('Progress Dashboard');
+  const [logoutLoading, setLogoutLoading] = useState(false);
   const pathname = usePathname();
+  const { signOut } = useAuth();
 
   // Update active state based on current pathname
   useEffect(() => {
@@ -47,34 +44,47 @@ export function Navbar() {
       '/main': 'Home',
     };
 
-    // const currentLabel = pathToLabel[pathname] || 'Progress Dashboard';
-
     const matched = Object.keys(pathToLabel).find((path) =>
       pathname.startsWith(path)
     );
-    console.log("PATH: ", matched)
 
     const currentLabel = matched ? pathToLabel[matched] : 'Progress Dashboard';
 
     setActive(currentLabel);
   }, [pathname]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     try {
-      await supabase.auth.signOut();
-      window.location.href = '/';
+      setLogoutLoading(true);
+      await signOut();
+      notifications.show({
+        title: 'Success',
+        message: 'You have been logged out successfully',
+        color: 'green',
+      });
     } catch (error) {
       console.error('Error logging out:', error);
+      notifications.show({
+        title: 'Error',
+        message: 'Failed to logout. Please try again.',
+        color: 'red',
+      });
+    } finally {
+      setLogoutLoading(false);
     }
-  };
+  }, [signOut]);
+
+  const handleNavClick = useCallback((label: string) => {
+    setActive(label);
+  }, []);
 
   const links = data.map((item) => (
     <Link
       href={item.link}
       key={item.label}
       className={classes.link}
-      data-active={item.label === active || undefined}
-      onClick={() => setActive(item.label)}
+      data-active={item.label === active ? "true" : undefined}
+      onClick={() => handleNavClick(item.label)}
     >
       <item.icon className={classes.linkIcon} stroke={1.5} />
       <span>{item.label}</span>
@@ -88,8 +98,8 @@ export function Navbar() {
           <Link
             href='/main'
             key='/main'
-            data-active={active === 'Home' || undefined}
-            onClick={() => setActive('Home')}
+            data-active={active === 'Home' ? "true" : undefined}
+            onClick={() => handleNavClick('Home')}
           >
             <IconHandClick size={24} />
           </Link>
@@ -103,8 +113,8 @@ export function Navbar() {
         <Link
           href="/main/account"
           className={classes.link}
-          data-active={active === 'Account' || undefined}
-          onClick={() => setActive('Account')}
+          data-active={active === 'Account' ? "true" : undefined}
+          onClick={() => handleNavClick('Account')}
         >
           <IconSettings className={classes.linkIcon} stroke={1.5} />
           <span>Account</span>
@@ -113,15 +123,29 @@ export function Navbar() {
         <button
           className={classes.link}
           onClick={handleLogout}
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-          data-active={active === 'Logout' || undefined}
+          disabled={logoutLoading}
+          style={{ 
+            background: 'none', 
+            border: 'none', 
+            cursor: logoutLoading ? 'not-allowed' : 'pointer',
+            opacity: logoutLoading ? 0.6 : 1
+          }}
+          data-active={active === 'Logout' ? "true" : undefined}
         >
-          <IconLogout className={classes.linkIcon} stroke={1.5} />
-          <span>Logout</span>
+          {logoutLoading ? (
+            <Loader size="sm" />
+          ) : (
+            <IconLogout className={classes.linkIcon} stroke={1.5} />
+          )}
+          <span>{logoutLoading ? 'Logging out...' : 'Logout'}</span>
         </button>
       </div>
 
 
     </nav>
   );
-}
+});
+
+Navbar.displayName = 'Navbar';
+
+export { Navbar };

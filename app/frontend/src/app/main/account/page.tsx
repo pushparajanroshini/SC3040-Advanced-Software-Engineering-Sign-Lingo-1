@@ -16,13 +16,8 @@ import {
   Box
 } from '@mantine/core';
 import { IconUser, IconMail, IconTarget, IconCheck, IconAlertCircle } from '@tabler/icons-react';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || ''
-);
+import { useAuth } from '@/contexts/AuthContext';
+import { notifications } from '@mantine/notifications';
 
 interface UserProfile {
   id: string;
@@ -34,7 +29,7 @@ interface UserProfile {
 }
 
 export default function AccountPage() {
-  const [user, setUser] = useState<any>(null);
+  const { user, signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -119,10 +114,19 @@ export default function AccountPage() {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
-      window.location.href = '/';
+      await signOut();
+      notifications.show({
+        title: 'Success',
+        message: 'You have been logged out successfully',
+        color: 'green',
+      });
     } catch (error) {
       console.error('Error logging out:', error);
+      notifications.show({
+        title: 'Error',
+        message: 'Failed to logout. Please try again.',
+        color: 'red',
+      });
     }
   };
 

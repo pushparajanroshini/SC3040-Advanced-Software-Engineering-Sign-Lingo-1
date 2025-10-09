@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import {
     Text,
     Button,
@@ -34,6 +35,13 @@ import {
 import { apiClient } from "../../lib/api"
 
 export default function ASLHomePage() {
+    const router = useRouter();
+    
+    // Redirect to progress dashboard by default
+    useEffect(() => {
+        router.push('/main/progress');
+    }, [router]);
+
     const [authTest, setAuthTest] = useState<{
         loading: boolean;
         success: boolean;

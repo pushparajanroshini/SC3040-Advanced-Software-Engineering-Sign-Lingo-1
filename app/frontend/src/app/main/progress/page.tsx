@@ -29,8 +29,9 @@ import { TypeAnimation } from "react-type-animation";
 import { Nunito } from 'next/font/google'
 import Link from "next/link";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo, useMemo } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { ProgressSkeleton } from "@/components/SkeletonLoader";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,11 +43,12 @@ const nunito = Nunito({
     weight: ['700'],
 })
 
-export default function ASLHomePage() {
+const ASLHomePage = memo(() => {
     const [lessonsCompleted, setLessonsCompleted] = useState(0);
     const [totalLessons, setTotalLessons] = useState(0);
     const [badges, setBadges] = useState(0);
     const [userId, setUserId] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
 
     // fetch current user
     useEffect(() => {
@@ -64,6 +66,7 @@ export default function ASLHomePage() {
     useEffect(() => {
         if (!userId) return;
         (async () => {
+        setLoading(true);
         const { data, error } = await supabase
             .from("users")
             .select("lessons, badges")
@@ -77,11 +80,18 @@ export default function ASLHomePage() {
             setBadges(data.badges ?? 0);
             setTotalLessons(3);
         }
+        setLoading(false);
         })();
     }, [userId]);
 
-    const progressPercent =
-        totalLessons > 0 ? (lessonsCompleted / totalLessons) * 100 : 0;
+    const progressPercent = useMemo(() => 
+        totalLessons > 0 ? (lessonsCompleted / totalLessons) * 100 : 0,
+        [lessonsCompleted, totalLessons]
+    );
+    
+    if (loading) {
+        return <ProgressSkeleton />;
+    }
     
     return (
         <div>
@@ -455,4 +465,8 @@ export default function ASLHomePage() {
             </Tabs>
         </div>
     );
-}
+});
+
+ASLHomePage.displayName = 'ASLHomePage';
+
+export default ASLHomePage;

@@ -346,6 +346,9 @@ export default function LearningCornerPage() {
         return { ...lesson, status, stars };
     });
 
+    // Calculate completed lessons count
+    const completedLessonsCount = updatedLearningPath.filter(lesson => lesson.status === "completed").length;
+
     return (
         <Container size="xl">
             <Group justify="space-between" mb="xl">
@@ -365,7 +368,7 @@ export default function LearningCornerPage() {
                         </ThemeIcon>
                         <div>
                             <Text fw={600} style={{ color: "var(--color-foreground)" }}>
-                                12
+                                {completedLessonsCount}
                             </Text>
                             <Text size="sm" c="dimmed">
                                 Lessons Completed
@@ -486,10 +489,39 @@ export default function LearningCornerPage() {
                                 <IconBrain size={20} style={{ marginRight: 8 }} />
                                 Current Focus
                             </Title>
-                            <Text fw={600} mb="xs">Numbers 1-20</Text>
-                            <Progress value={60} mb="md" color="var(--color-primary)" />
-                            <Text size="sm" c="dimmed" mb="md">2 of 3 lessons completed</Text>
-                            <Button fullWidth variant="filled" style={{ backgroundColor: "var(--color-primary)" }}>Continue Learning</Button>
+                            {(() => {
+                                const currentLesson = updatedLearningPath.find(lesson => lesson.status === "current");
+                                if (currentLesson) {
+                                    const progressValue = currentLesson.id === 1 ? (lessonScores.m0l1p ?? 0) / 3 * 100 :
+                                                       currentLesson.id === 2 ? (lessonScores.m0l2p ?? 0) / 3 * 100 :
+                                                       currentLesson.id === 3 ? (lessonScores.m0l3p ?? 0) / 2 * 100 :
+                                                       currentLesson.progress;
+                                    return (
+                                        <>
+                                            <Text fw={600} mb="xs">{currentLesson.title}</Text>
+                                            <Progress value={progressValue} mb="md" color="var(--color-primary)" />
+                                            <Text size="sm" c="dimmed" mb="md">
+                                                {Math.round(progressValue)}% completed
+                                            </Text>
+                                            <Link href={currentLesson.path} style={{ textDecoration: "none" }}>
+                                                <Button fullWidth variant="filled" style={{ backgroundColor: "var(--color-primary)" }}>
+                                                    Continue Learning
+                                                </Button>
+                                            </Link>
+                                        </>
+                                    );
+                                } else {
+                                    return (
+                                        <>
+                                            <Text fw={600} mb="xs">All lessons completed!</Text>
+                                            <Text size="sm" c="dimmed" mb="md">Great job on finishing all available lessons</Text>
+                                            <Button fullWidth variant="outline" disabled>
+                                                No more lessons
+                                            </Button>
+                                        </>
+                                    );
+                                }
+                            })()}
                         </Card>
 
                         {/* Weekly Goal */}
@@ -498,9 +530,25 @@ export default function LearningCornerPage() {
                                 <IconTarget size={20} style={{ marginRight: 8 }} />
                                 Weekly Goal
                             </Title>
-                            <Text fw={600} mb="xs">5 of 7 lessons</Text>
-                            <Progress value={71} mb="md" color="var(--color-accent)" />
-                            <Text size="sm" c="dimmed">2 more lessons to reach your goal!</Text>
+                            {(() => {
+                                const totalLessons = updatedLearningPath.length;
+                                const weeklyGoal = Math.min(7, totalLessons); // Cap at 7 or total available lessons
+                                const progressPercentage = (completedLessonsCount / weeklyGoal) * 100;
+                                const remainingLessons = Math.max(0, weeklyGoal - completedLessonsCount);
+                                
+                                return (
+                                    <>
+                                        <Text fw={600} mb="xs">{completedLessonsCount} of {weeklyGoal} lessons</Text>
+                                        <Progress value={Math.min(100, progressPercentage)} mb="md" color="var(--color-accent)" />
+                                        <Text size="sm" c="dimmed">
+                                            {remainingLessons > 0 
+                                                ? `${remainingLessons} more lesson${remainingLessons === 1 ? '' : 's'} to reach your goal!`
+                                                : "Weekly goal completed! 🎉"
+                                            }
+                                        </Text>
+                                    </>
+                                );
+                            })()}
                         </Card>
 
                         {/* Achievements */}

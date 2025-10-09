@@ -81,15 +81,23 @@ async function addLessonScore(userId: string, points: number) {
 /* ---------- LESSON DATA (O–Z) ---------- */
 const letters = ["O","P","Q","R","S","T","U","V","W","X","Y","Z"];
 
-type Asset = { img: string };
-// Build asset URLs from Supabase public storage bucket
+type Asset = { img: string; video: string };
+// Build asset URLs from Supabase public storage bucket (replace <letter> with the letter)
+// Example: https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/A.jpg
+// Example: https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/A.mov
 const ASSETS: Record<string, Asset> = letters.reduce((acc, l) => {
   const encoded = encodeURIComponent(l);
-  acc[l] = { img: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/${encoded}.jpg` };
+  acc[l] = { 
+    img: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/${encoded}.jpg`,
+    video: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/${encoded}.MOV`
+  };
   return acc;
 }, {} as Record<string, Asset>);
 
-const PLACEHOLDER: Asset = { img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=No+Image` };
+const PLACEHOLDER: Asset = { 
+  img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=No+Image`,
+  video: `https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4`
+};
 function getAsset(key?: string): Asset {
   if (!key) return PLACEHOLDER;
   return ASSETS[key] ?? PLACEHOLDER;
@@ -193,7 +201,12 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
                       const el = e.currentTarget as HTMLImageElement;
                       console.warn('Placed image failed, falling back:', el.src);
                       if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
-                    }} style={{ width: "100%", borderRadius: "8px", objectFit: "cover" }} />
+                    }} style={{ 
+                      width: "100%", 
+                      height: "100%", 
+                      borderRadius: "8px", 
+                      objectFit: "contain" 
+                    }} />
                     {!checked && (
                       <button onClick={(e) => { e.stopPropagation(); removeFromBin(b.letter); }}
                               style={{ position: "absolute", top: "4px", right: "4px", fontSize: "10px", padding: "2px 5px", background: "white", border: "1px solid #ccc", borderRadius: "6px", cursor: "pointer" }}>
@@ -249,6 +262,15 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const target = letters[index];
 
+  const stopCamera = () => {
+    const v = videoRef.current;
+    const stream = v && (v as HTMLVideoElement).srcObject as MediaStream | null;
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+      if (v) (v as HTMLVideoElement).srcObject = null;
+    }
+  };
+
   useEffect(() => {
     (async () => {
       try {
@@ -258,10 +280,9 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
         setError("Camera access denied. Please allow camera access.");
       }
     })();
+
     return () => {
-      const v = videoRef.current;
-      const stream = v && (v as HTMLVideoElement).srcObject as MediaStream | null;
-      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stopCamera();
     };
   }, []);
 
@@ -277,6 +298,8 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
       setIndex(i => i + 1);
       setResult(null);
     } else {
+      // Stop camera explicitly before signalling finished to parent
+      stopCamera();
       const score = [...results, result].filter(Boolean).length;
       onDone(score);
     }
@@ -291,7 +314,13 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1rem" }}>
         <div>
-          <video ref={videoRef} autoPlay playsInline muted style={{ width: "100%", borderRadius: "12px", background: "black" }} />
+          <video ref={videoRef} autoPlay playsInline muted style={{ 
+            width: "100%", 
+            height: "240px",
+            borderRadius: "12px", 
+            background: "black",
+            objectFit: "cover"
+          }} />
           <Group mt="sm">
             <Button onClick={capture}>Capture</Button>
             {result !== null && (
@@ -308,7 +337,12 @@ function CameraRecap({ letters, onDone }: { letters: string[]; onDone: (score: n
             const el = e.currentTarget as HTMLImageElement;
             console.warn('Reference image failed, falling back:', el.src);
             if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
-          }} style={{ width: "100%", borderRadius: "12px" }} />
+          }} style={{ 
+            width: "100%", 
+            height: "240px",
+            borderRadius: "12px",
+            objectFit: "contain"
+          }} />
           {result !== null && (
             <Text mt="sm" fw={600} c={result ? "green" : "red"}>
               {result ? "Looks good!" : "Try again!"}
@@ -353,6 +387,32 @@ export default function Lesson2Page() {
       setScoreUpdated(true);
     }
   }, [stage, userId, scoreUpdated, dragDropScore, cameraScore]);
+
+  // Robust fallback: if we leave the camera stage for any reason, stop any active video streams
+  useEffect(() => {
+    if (stage !== "camera") {
+      // Stop all video streams on the page
+      const stopAllCameras = () => {
+        try {
+          const vids = Array.from(document.querySelectorAll("video")) as HTMLVideoElement[];
+          vids.forEach((v) => {
+            const stream = v.srcObject as MediaStream | null;
+            if (stream) {
+              stream.getTracks().forEach((t) => t.stop());
+              v.srcObject = null;
+            }
+          });
+          console.log("Camera streams stopped due to stage change");
+        } catch (err) {
+          console.warn("Error stopping camera streams:", err);
+        }
+      };
+      
+      // Use a small delay to ensure the component has fully unmounted
+      const timeoutId = setTimeout(stopAllCameras, 100);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [stage]);
 
   const next = () => setIndex((i) => Math.min(i + 1, letters.length - 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
@@ -513,6 +573,7 @@ if (stage === "camera")
             gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
             gap: "2rem",
             marginBottom: "2rem",
+            alignItems: "start",
           }}
         >
           <div>
@@ -526,18 +587,40 @@ if (stage === "camera")
                 console.warn('Main lesson image failed, falling back:', el.src);
                 if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
               }}
-              style={{ borderRadius: "12px", width: "100%" }}
+              style={{ 
+                borderRadius: "12px", 
+                width: "100%", 
+                height: "280px",
+                objectFit: "contain"
+              }}
             />
           </div>
           <div>
             <Text fw={600} mb="xs" ta="center">Demonstration Video</Text>
             <video
-              src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+              key={currentLetter} // Force re-render when letter changes
+              src={getAsset(currentLetter).video}
               controls
               autoPlay
               loop
               muted
-              style={{ borderRadius: "12px", width: "100%" }}
+              onError={(e) => {
+                const el = e.currentTarget as HTMLVideoElement;
+                console.warn(`Video load failed for letter ${currentLetter}:`, el.src);
+                // Fallback to placeholder video
+                if (el.src !== PLACEHOLDER.video) {
+                  el.src = PLACEHOLDER.video;
+                }
+              }}
+              onLoadStart={() => {
+                console.log(`Loading video for letter ${currentLetter}:`, getAsset(currentLetter).video);
+              }}
+              style={{ 
+                borderRadius: "12px", 
+                width: "100%", 
+                height: "280px",
+                objectFit: "cover"
+              }}
             />
           </div>
         </div>

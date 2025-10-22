@@ -11,6 +11,10 @@ interface ASLAnalysisResult {
     letter_range: string;
     user_id: string;
     model_used: string;
+    expected_letter: string;
+    analyzed_letter: string;
+    is_correct: boolean;
+    score: number;
 }
 
 export default function GestureAppPage() {
@@ -233,7 +237,9 @@ export default function GestureAppPage() {
         console.log("Letter range:", letterRange);
 
         try {
-            const result = await apiClient.analyzeASLSign(imageFile, letterRange);
+            // For playground, we'll use a default expected letter based on the range
+            const defaultLetter = letterRange === "A-N" ? "A" : "O";
+            const result = await apiClient.analyzeASLSign(imageFile, letterRange, defaultLetter);
             console.log("Analysis result:", result);
             setAnalysisResult(result);
         } catch (err) {

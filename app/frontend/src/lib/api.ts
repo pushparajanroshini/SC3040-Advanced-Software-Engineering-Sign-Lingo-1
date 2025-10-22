@@ -141,10 +141,18 @@ class ApiClient {
   /**
    * Analyze ASL sign from image
    */
-  async analyzeASLSign(imageFile: File, letterRange: 'A-N' | 'O-Z') {
+  async analyzeASLSign(imageFile: File, letterRange: 'A-N' | 'O-Z', expectedLetter: string) {
+    console.log('API Call - letterRange:', letterRange, 'expectedLetter:', expectedLetter);
     const formData = new FormData();
     formData.append('image', imageFile);
     formData.append('letter_range', letterRange);
+    formData.append('expected_letter', expectedLetter);
+
+    // Debug: Log form data contents
+    console.log('FormData contents:');
+    for (let [key, value] of formData.entries()) {
+      console.log(key, ':', value);
+    }
 
     const token = await this.getAuthToken();
     if (!token) {

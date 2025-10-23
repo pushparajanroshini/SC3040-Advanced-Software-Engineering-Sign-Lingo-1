@@ -167,7 +167,7 @@ export default function BasicsEtiquettePage() {
                                     <ThemeIcon size="xl" color="red.6" variant="light">
                                         <tip.icon size={24} />
                                     </ThemeIcon>
-                                    <Title order={4} ta="center" c="red.6">
+                                    <Title order={4} ta="center">
                                         {tip.title}
                                     </Title>
                                     <Text size="sm" ta="center" c="dimmed">
@@ -196,7 +196,7 @@ export default function BasicsEtiquettePage() {
                         {etiquetteRules.map((rule, index) => (
                             <Accordion.Item key={index} value={rule.title}>
                                 <Accordion.Control>
-                                    <Title order={4} c="red.6">
+                                    <Title order={4} >
                                         {rule.title}
                                     </Title>
                                 </Accordion.Control>

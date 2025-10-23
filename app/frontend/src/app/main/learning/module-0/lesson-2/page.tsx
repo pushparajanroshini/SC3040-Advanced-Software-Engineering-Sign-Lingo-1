@@ -82,7 +82,7 @@ async function addLessonScore(userId: string, points: number) {
 
 
 /* ---------- LESSON DATA (O–Z) ---------- */
-const letters = ["O","P","Q","R","S","T","U","V","W","X","Y","Z"];
+const letters = ["O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
 
 type Asset = { img: string; video: string };
 // Build asset URLs from Supabase public storage bucket (replace <letter> with the letter)
@@ -90,14 +90,14 @@ type Asset = { img: string; video: string };
 // Example: https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/A.mov
 const ASSETS: Record<string, Asset> = letters.reduce((acc, l) => {
   const encoded = encodeURIComponent(l);
-  acc[l] = { 
+  acc[l] = {
     img: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Images/${encoded}.jpg`,
     video: `https://zyuqouhgbyjomlztsbaz.supabase.co/storage/v1/object/public/Sign%20Videos/${encoded}.MOV`
   };
   return acc;
 }, {} as Record<string, Asset>);
 
-const PLACEHOLDER: Asset = { 
+const PLACEHOLDER: Asset = {
   img: `https://dummyimage.com/600x400/eeeeee/000000.png&text=No+Image`,
   video: `https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4`
 };
@@ -192,10 +192,10 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
             : "2px dashed #ccc";
           return (
             <div key={b.letter}
-                 onDragOver={(e) => e.preventDefault()}
-                 onDrop={(e) => onDrop(e, b.letter)}
-                 onDoubleClick={() => !checked && removeFromBin(b.letter)}
-                 style={{ border: borderColor, borderRadius: "12px", padding: "8px", textAlign: "center", background: "#fff" }}>
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => onDrop(e, b.letter)}
+              onDoubleClick={() => !checked && removeFromBin(b.letter)}
+              style={{ border: borderColor, borderRadius: "12px", padding: "8px", textAlign: "center", background: "#fff" }}>
               <Text fw={600}>{b.letter}</Text>
               <div style={{ height: "90px", position: "relative" }}>
                 {b.placed ? (
@@ -204,15 +204,15 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
                       const el = e.currentTarget as HTMLImageElement;
                       console.warn('Placed image failed, falling back:', el.src);
                       if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
-                    }} style={{ 
-                      width: "100%", 
-                      height: "100%", 
-                      borderRadius: "8px", 
-                      objectFit: "contain" 
+                    }} style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "8px",
+                      objectFit: "contain"
                     }} />
                     {!checked && (
                       <button onClick={(e) => { e.stopPropagation(); removeFromBin(b.letter); }}
-                              style={{ position: "absolute", top: "4px", right: "4px", fontSize: "10px", padding: "2px 5px", background: "white", border: "1px solid #ccc", borderRadius: "6px", cursor: "pointer" }}>
+                        style={{ position: "absolute", top: "4px", right: "4px", fontSize: "10px", padding: "2px 5px", background: "white", border: "1px solid #ccc", borderRadius: "6px", cursor: "pointer" }}>
                         Remove
                       </button>
                     )}
@@ -228,15 +228,33 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
         })}
       </div>
 
-      {/* tiles */}
-      <Group mb="md" wrap="wrap">
+      {/* All tiles */}
+      <Group mb="md" wrap="wrap" style={{ justifyContent: "center", margin: "20px" }}>
         {tiles.map((t) => (
-          <img key={t} src={getAsset(t).img} alt={t} crossOrigin="anonymous" onError={(e) => {
-            const el = e.currentTarget as HTMLImageElement;
-            console.warn('Tile image failed to load, falling back:', el.src);
-            if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
-          }} draggable={!checked} onDragStart={(e) => onDragStart(e, t)}
-               style={{ width: "100px", height: "80px", borderRadius: "8px", border: "1px solid #ccc", cursor: checked ? "not-allowed" : "grab", background: "#fff", userSelect: 'none', touchAction: 'manipulation' }} />
+          <img
+            key={t}
+            src={getAsset(t).img}
+            alt={t}
+            crossOrigin="anonymous"
+            onError={(e) => {
+              const el = e.currentTarget as HTMLImageElement;
+              console.warn('Tile image failed to load, falling back:', el.src);
+              if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
+            }}
+            draggable={!checked}
+            onDragStart={(e) => onDragStart(e, t)}
+            style={{
+              width: "100px",
+              height: "120px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
+              cursor: checked ? "not-allowed" : "grab",
+              background: "#fff",
+              userSelect: 'none',
+              touchAction: 'manipulation'
+
+            }}
+          />
         ))}
       </Group>
 
@@ -302,14 +320,14 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       if (timer) clearInterval(timer);
     };
   }, [isAnalyzing]);
-const handleEnableWebcam = async () => {
+  const handleEnableWebcam = async () => {
     console.log("Starting webcam...");
     setIsWebcamLoading(true);
     setError(null);
-    
+
     // First, ensure video element is rendered in DOM
     setShowWebcamPreview(true);
-    
+
     // Use React's state update queue and double wait to ensure DOM rendering
     await new Promise(resolve => setTimeout(resolve, 100));
     await new Promise(resolve => {
@@ -330,7 +348,7 @@ const handleEnableWebcam = async () => {
       console.log("Looking for video element:", videoElement);
       console.log("Video ref current:", videoRef.current);
       console.log("DOM query video elements:", document.querySelectorAll('video'));
-      
+
       if (!videoElement) {
         console.error("Video element not found in DOM");
         console.error("Available video elements:", document.querySelectorAll('video'));
@@ -606,21 +624,21 @@ const handleEnableWebcam = async () => {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '4px'
+              gap: '4px',
             }}
           >
-            <Title order={2}>Show the Sign!</Title>
-            <Text size="lg" mt="xs">
-              Please sign the letter <strong>{target}</strong>
-            </Text>
-            <Text size="sm" c="dimmed">
+            <Title order={1} style={{ fontWeight: 700, color: "#1a1b1e" }}>
+              Show the Sign!
+            </Title>
+            <Text size="xl" mt="xs" c="dimmed">
+              Please sign the letter <Text span fw={1000} c="red.6">{target}</Text>
             </Text>
           </Card.Section>
 
-          <Card.Section>
+          <Card.Section style={{ backgroundColor: "var(--color-card)" }}>
             <Stack mt="md" align="center">
               {/* Image Preview or Webcam Video */}
-              <Box style={{ position: 'relative', width: '300px', height: '200px' }}>
+              <Box style={{ position: 'relative', width: '300px', height: '200px', margin: "50px" }}>
                 {/* Captured Image Preview */}
                 {capturedImage && !showWebcamPreview && (
                   <Image
@@ -631,7 +649,8 @@ const handleEnableWebcam = async () => {
                       width: "100%",
                       height: "100%",
                       border: "2px solid #e0e0e0",
-                      borderRadius: "8px"
+                      borderRadius: "8px",
+
                     }}
                   />
                 )}
@@ -667,7 +686,7 @@ const handleEnableWebcam = async () => {
                       backgroundColor: "#f8f9fa"
                     }}
                   >
-                    <Stack align="center" spacing="sm">
+                    <Stack align="center" gap="sm">
                       <Loader size="md" />
                       <Text size="sm" c="dimmed">Starting webcam...</Text>
                     </Stack>
@@ -700,7 +719,7 @@ const handleEnableWebcam = async () => {
               <canvas ref={canvasRef} style={{ display: 'none' }} />
 
               {/* Controls */}
-              <Stack align="center" spacing="sm">
+              <Stack align="center" gap="sm">
                 {/* Webcam Controls */}
                 {!showWebcamPreview && (
                   <Button
@@ -791,6 +810,7 @@ const handleEnableWebcam = async () => {
                   color="blue"
                   size="lg"
                   w={300}
+                  style={{ margin: "50px" }}
                 >
                   {isAnalyzing ? "Analyzing..." : "Analyze ASL Sign"}
                 </Button>
@@ -803,6 +823,7 @@ const handleEnableWebcam = async () => {
                     color="gray"
                     size="sm"
                     w={300}
+                    style={{ margin: "50px" }}
                   >
                     Reset All
                   </Button>
@@ -843,7 +864,7 @@ const handleEnableWebcam = async () => {
               )}
 
               {isAnalyzing && (
-                <Stack spacing="xs" style={{ padding: '1rem', width: '100%' }}>
+                <Stack gap="xs" style={{ padding: '1rem', width: '100%' }}>
                   <Progress
                     size="md"
                     radius="xl"
@@ -862,7 +883,7 @@ const handleEnableWebcam = async () => {
               )}
 
               {analysisResult && (
-                <Stack spacing="md" style={{ height: '100%', overflow: 'hidden' }}>
+                <Stack gap="md" style={{ height: '100%', overflow: 'hidden' }}>
                   <Alert
                     icon={<IconCheck size={16} />}
                     title="Analysis Complete"
@@ -910,7 +931,7 @@ const handleEnableWebcam = async () => {
               )}
 
               {!analysisResult && !isAnalyzing && !error && (
-                <Stack align="center" spacing="xs" style={{ padding: '1rem', minHeight: 200 }}>
+                <Stack align="center" gap="xs" style={{ padding: '1rem', minHeight: 200 }}>
                   <Text size="lg" c="dimmed">No analysis yet</Text>
                   <Text size="sm" c="dimmed" ta="center">
                     Capture or upload an image of the mentioned ASL sign and click "Analyze ASL Sign" to get started.
@@ -957,11 +978,11 @@ export default function Lesson2Page() {
   const [userId, setUserId] = useState<string | null>(null);
   const [scoreUpdated, setScoreUpdated] = useState(false);
 
-   // ✅ Declare these BEFORE useEffect
+  // ✅ Declare these BEFORE useEffect
   const [dragDropScore, setDragDropScore] = useState(0);
   const [cameraScore, setCameraScore] = useState(0);
-  
-   // Get user ID from Supabase Auth on page load
+
+  // Get user ID from Supabase Auth on page load
   useEffect(() => {
     (async () => {
       const { data: { user }, error } = await supabase.auth.getUser();
@@ -970,7 +991,7 @@ export default function Lesson2Page() {
     })();
   }, []);
 
-   // update score once when lesson done
+  // update score once when lesson done
   useEffect(() => {
     if (stage === "done" && userId && !scoreUpdated) {
       const totalPoints = dragDropScore + cameraScore; // sum of both games
@@ -998,7 +1019,7 @@ export default function Lesson2Page() {
           console.warn("Error stopping camera streams:", err);
         }
       };
-      
+
       // Use a small delay to ensure the component has fully unmounted
       const timeoutId = setTimeout(stopAllCameras, 100);
       return () => clearTimeout(timeoutId);
@@ -1016,7 +1037,7 @@ export default function Lesson2Page() {
       const img = new window.Image();
       img.crossOrigin = 'anonymous';
       img.src = getAsset(l).img;
-      img.onload = () => {/* cached */};
+      img.onload = () => {/* cached */ };
       img.onerror = () => console.warn('Preload failed for', img.src);
       imgs.push(img);
     });
@@ -1025,17 +1046,17 @@ export default function Lesson2Page() {
 
   if (stage === "dragdrop")
     return <DragDropGame
-            letters={["O","P","Q","R","S"]}
-            onDone={async (score:number) => {
-              setDragDropScore(score);
-              setStage("camera");
-              if (userId) await updateLessonProgress(userId, 2); // first game done
-          }}  />;
+      letters={["O", "P", "Q", "R", "S"]}
+      onDone={async (score: number) => {
+        setDragDropScore(score);
+        setStage("camera");
+        if (userId) await updateLessonProgress(userId, 2); // first game done
+      }} />;
 
- // When CameraRecap finishes
+  // When CameraRecap finishes
   if (stage === "camera")
     return <CameraRecap
-      letters={["W","O","R","N","X"]}
+      letters={["W", "O", "R", "N", "X"]}
       onDone={async (score: number) => { // <-- async added
         setCameraScore(score * 3);
         setStage("done");
@@ -1047,14 +1068,14 @@ export default function Lesson2Page() {
 
 
 
-  if (stage === "done"){
+  if (stage === "done") {
     const totalScore = dragDropScore + cameraScore;
 
     // ⭐ Determine star rating
     const stars =
       totalScore >= 15 ? 3 :
-      totalScore >= 10 ? 2 :
-      totalScore >= 5 ? 1 : 0;
+        totalScore >= 10 ? 2 :
+          totalScore >= 5 ? 1 : 0;
 
     // Create star icons (🟡 = earned, ⚫ = not earned)
     const starIcons = [...Array(3)].map((_, i) => (
@@ -1111,7 +1132,7 @@ export default function Lesson2Page() {
                   <Text size="sm" c="dimmed" style={{ minWidth: "70px", textAlign: "center" }}>⭐</Text>
                   <Text size="sm" c="dimmed">5 or more points</Text>
                 </div>
-              </div>  
+              </div>
 
             </div>
 
@@ -1138,7 +1159,7 @@ export default function Lesson2Page() {
           </Text>
         </div>
         <Link href="/main/learning" style={{ textDecoration: "none" }}>
-          <Button variant="light">← Back to Learning Corner</Button>
+          <Button variant="light" color="gray">← Back to Learning Corner</Button>
         </Link>
       </Group>
 
@@ -1178,9 +1199,9 @@ export default function Lesson2Page() {
                 console.warn('Main lesson image failed, falling back:', el.src);
                 if (el.src !== PLACEHOLDER.img) el.src = PLACEHOLDER.img;
               }}
-              style={{ 
-                borderRadius: "12px", 
-                width: "100%", 
+              style={{
+                borderRadius: "12px",
+                width: "100%",
                 height: "280px",
                 objectFit: "contain"
               }}
@@ -1206,9 +1227,9 @@ export default function Lesson2Page() {
               onLoadStart={() => {
                 console.log(`Loading video for letter ${currentLetter}:`, getAsset(currentLetter).video);
               }}
-              style={{ 
-                borderRadius: "12px", 
-                width: "100%", 
+              style={{
+                borderRadius: "12px",
+                width: "100%",
                 height: "280px",
                 objectFit: "cover"
               }}
@@ -1221,18 +1242,18 @@ export default function Lesson2Page() {
           <Button onClick={prev} disabled={index === 0} variant="outline">
             Previous
           </Button>
-                    {index < letters.length - 1 ? (
-                      <Button onClick={next}>Next</Button>
-                    ) : (
-                      // After finishing learning pages
-                      <Button color="green" onClick={async () => {
-                        setStage("dragdrop");
-                        if (userId) await updateLessonProgress(userId, 1); // learning done
-                      }}>
-                        Start Games
-                      </Button>
-                    )}
-                  </Group>
+          {index < letters.length - 1 ? (
+            <Button onClick={next}>Next</Button>
+          ) : (
+            // After finishing learning pages
+            <Button color="green" onClick={async () => {
+              setStage("dragdrop");
+              if (userId) await updateLessonProgress(userId, 1); // learning done
+            }}>
+              Start Games
+            </Button>
+          )}
+        </Group>
 
         <Text size="sm" mt="md" ta="center" c="dimmed">
           {index + 1} of {letters.length}

@@ -47,38 +47,38 @@ const supabase = createClient(
 const LeaderboardPage = memo(() => {
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   // ✅ Fetch data from your backend API instead of Supabase
   useEffect(() => {
-  const fetchLeaderboard = async () => {
-    try {
-      const response = await fetch("https://sc3040-backend.onrender.com/api/leaderboard");
-      const data = await response.json();
+    const fetchLeaderboard = async () => {
+      try {
+        const response = await fetch("https://sc3040-backend.onrender.com/api/leaderboard");
+        const data = await response.json();
 
-      // ✅ The array is inside data.items
-      if (Array.isArray(data.items)) {
-        setAllUsers(data.items);
-      } else {
-        console.error("Unexpected API format:", data);
+        // ✅ The array is inside data.items
+        if (Array.isArray(data.items)) {
+          setAllUsers(data.items);
+        } else {
+          console.error("Unexpected API format:", data);
+          setAllUsers([]);
+        }
+      } catch (error) {
+        console.error("Error fetching leaderboard:", error);
         setAllUsers([]);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error("Error fetching leaderboard:", error);
-      setAllUsers([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  fetchLeaderboard();
+    fetchLeaderboard();
   }, []);
 
   // ✅ Derived data - memoized for performance
   const topUsers = useMemo(() => allUsers.slice(0, 3), [allUsers]);
 
 
-//removed default all users
-//removed default top users
+  //removed default all users
+  //removed default top users
 
   const achievements = useMemo(() => [
     { icon: IconFlame, label: "Fire Streak", count: 28, color: "orange" },
@@ -145,10 +145,11 @@ const LeaderboardPage = memo(() => {
           <Title order={2} ta="center" mb="xl" c="red.6">
             🏆 Top Performers
           </Title>
-          <Grid>
+          <Grid style={{ marginTop: "30px" }}>
             {topUsers.map((user, index) => (
               <Grid.Col key={user.id} span={{ base: 12, sm: 4 }}>
                 <Paper
+                  key={index}
                   shadow="sm"
                   p="xl"
                   radius="lg"
@@ -159,8 +160,9 @@ const LeaderboardPage = memo(() => {
                         : index === 1
                           ? "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 100%)"
                           : "linear-gradient(135deg, #fed7aa 0%, #fb923c 100%)",
-                    transform: index === 0 ? "scale(1.05)" : "scale(1)",
+                    transform: `translateY(${index === 0 ? '-50px' : index === 1 ? '-25px' : '0px'})`,
                     border: index === 0 ? "3px solid gold" : "2px solid transparent",
+                    transition: 'transform 0.3s ease', // Add a smooth transition
                   }}
                 >
                   <Stack align="center" gap="md">

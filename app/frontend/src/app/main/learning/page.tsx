@@ -422,9 +422,10 @@ const LearningCornerPage = memo(() => {
                                     <span key={i}>
                                         <Timeline.Item
                                             bullet={<IconTrophy size={16} color="white" />}
-                                            title={<Title order={3} style={{ color: "var(--color-primary)" }}>{`Module ${mod.module}: ${mod.title}`}</Title>}
+                                            title={<Title order={3} style={{ color: "var(--color-secondary)" }}>{`Module ${mod.module}: ${mod.title}`}</Title>}
                                             lineVariant="dashed"
                                             color="var(--color-primary)"
+                                            style={{ marginTop: "50px" }}
                                         >
                                             <Text c="dimmed" mb="md">{mod.description}</Text>
 
@@ -471,7 +472,7 @@ const LearningCornerPage = memo(() => {
                                                                         item.progress
                                                         } mb="md" color="var(--color-primary)" size="lg" />
 
-                                                        <Group>
+                                                        <Group >
                                                             {item.status === "completed" ? (
                                                                 <Link href={item.path} style={{ textDecoration: "none" }}>
                                                                     <Button variant="outline" leftSection={<IconCheck size={16} />} style={{ borderColor: "var(--color-primary)", color: "var(--color-primary)" }}>Review</Button>
@@ -580,7 +581,7 @@ const LearningCornerPage = memo(() => {
                                 {achievements.slice(0, 3).map((ach, idx) => (
                                     <Group key={idx}>
                                         <ThemeIcon size={32} radius="md" style={{ backgroundColor: ach.earned ? "var(--color-accent)" : "#E5E7EB" }}>
-                                            <IconStar size={16} color={ach.earned ? "var(--color-foreground)" : "#9CA3AF"} />
+                                            <IconStar size={16} color={ach.earned ? "var(--background)" : "#9CA3AF"} />
                                         </ThemeIcon>
                                         <div style={{ flex: 1 }}>
                                             <Text size="sm" fw={500}>{ach.title}</Text>

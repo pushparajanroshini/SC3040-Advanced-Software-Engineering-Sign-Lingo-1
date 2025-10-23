@@ -8,6 +8,7 @@
   --background: #ffffff;
   --foreground: #171717;
   --color-primary: var(--mantine-color-red-6);
+  --color-secondary: black;
   --color-accent: var(--mantine-color-red-5);
   --color-card: var(--mantine-color-gray-0);
   --color-foreground: var(--mantine-color-gray-9);

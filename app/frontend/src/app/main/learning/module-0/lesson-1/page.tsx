@@ -2,6 +2,13 @@
 import { createClient } from "@supabase/supabase-js"; //subaj
 import { IconVideo, IconUpload, IconVolume, IconCamera, IconCheck, IconX, IconPhoto } from "@tabler/icons-react";
 import { apiClient } from "@/lib/api";
+import { 
+  updateLessonProgress, 
+  addLessonScore, 
+  processCameraGameResult, 
+  updateCameraGameProgressAndScore,
+  CAMERA_GAME_CONFIGS 
+} from "@/lib/lessonProgress";
 import { Container, Progress, ThemeIcon, Button, Title, Group, Stack, Text, Card, Image, FileInput, Select, Radio, Textarea, Alert, Loader, Box } from "@mantine/core";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -10,13 +17,17 @@ import { IconHeart } from "@tabler/icons-react";
 // TypeScript interfaces for CameraRecap
 interface CameraRecapProps {
   letters: string[];
-  onDone: (score: number) => void;
+  onDone: (correctAnswers: number, totalQuestions: number) => void;
 }
 
 interface ASLAnalysisResult {
   analysis: string;
   letter_range: string;
   model_used: string;
+  expected_letter: string;
+  analyzed_letter: string;
+  is_correct: boolean;
+  score: number;
 }
 
 //supabase
@@ -25,65 +36,13 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 );
 
-// Only updates m0l1p (progress)
-async function updateLessonProgress(userId: string, progressStep: number) {
-  const { data: userData, error: fetchError } = await supabase
-    .from("users")
-    .select("m0l1p")
-    .eq("id", userId)
-    .single();
-
-  if (fetchError) return console.error("Error fetching progress:", fetchError);
-
-  const currentProgress = userData.m0l1p ?? 0;
-  const newProgress = Math.max(currentProgress, progressStep); // never go backward
-
-  const { data, error: updateError } = await supabase
-    .from("users")
-    .update({ m0l1p: newProgress })
-    .eq("id", userId)
-    .select();
-
-  if (updateError) console.error("Error updating progress:", updateError);
-  else console.log("Progress updated:", data);
+// Helper functions for lesson-specific progress and scoring
+async function updateLesson1Progress(userId: string, progressStep: number) {
+  return updateLessonProgress(userId, 'm0l1p', progressStep);
 }
 
-// ----------------- SAFE SCORE UPDATE -----------------
-async function addLessonScore(userId: string, points: number) {
-  const { data: userData, error: fetchError } = await supabase
-    .from("users")
-    .select("score, m0l1, lessons")
-    .eq("id", userId)
-    .single();
-
-  if (fetchError) {
-    console.error("Error fetching user data:", fetchError);
-    return;
-  }
-
-  const totalScore = userData.score ?? 0;
-  const lessonScore = userData.m0l1 ?? 0;
-  const lessonCount = userData.lessons ?? 0;
-
-  // First-time attempt only adds to total score
-  const isFirstAttempt = lessonScore === 0;
-  const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
-
-  // Always update lesson score if it's higher
-  const newLessonScore = Math.max(lessonScore, points);
-
-  // Increment lesson counter only if first non-zero score
-  const incrementLesson = isFirstAttempt && points > 0 ? lessonCount + 1 : lessonCount;
-
-
-  const { data, error: updateError } = await supabase
-    .from("users")
-    .update({ score: newTotalScore, m0l1: newLessonScore, lessons: incrementLesson })
-    .eq("id", userId)
-    .select();
-
-  if (updateError) console.error("Error updating score:", updateError);
-  else console.log("Score updated:", data);
+async function addLesson1Score(userId: string, points: number) {
+  return addLessonScore(userId, 'm0l1', points);
 }
 
 /* ---------- LESSON DATA ---------- */
@@ -363,6 +322,8 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
   const [isWebcamLoading, setIsWebcamLoading] = useState(false);
   const [showWebcamPreview, setShowWebcamPreview] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [completedQuestions, setCompletedQuestions] = useState<number>(0);
+  const [correctAnswers, setCorrectAnswers] = useState<number>(0);
 
 
   // Refs
@@ -610,9 +571,10 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       type: imageFile.type
     });
     console.log("Letter range:", letterRange);
+    console.log("Target letter:", target);
 
     try {
-      const result = await apiClient.analyzeASLSign(imageFile, letterRange);
+      const result = await apiClient.analyzeASLSign(imageFile, letterRange, target);
       console.log("Analysis result:", result);
       setAnalysisResult(result);
     } catch (err) {
@@ -676,6 +638,15 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
   };
 
   const next = () => {
+    // If there's an analysis result, this question was completed
+    if (analysisResult) {
+      setCompletedQuestions(prev => prev + 1);
+      // If the answer was correct, increment correct answers
+      if (analysisResult.is_correct) {
+        setCorrectAnswers(prev => prev + 1);
+      }
+    }
+    
     if (index < letters.length - 1) {
       setIndex((i) => i + 1);
       setCapturedImage(null);
@@ -684,7 +655,7 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
       setError(null);
       setShowWebcamPreview(false);
     } else {
-      onDone(letters.length);
+      onDone(correctAnswers + (analysisResult && analysisResult.is_correct ? 1 : 0), letters.length);
     }
   };
 
@@ -962,11 +933,14 @@ function CameraRecap({ letters, onDone }: CameraRecapProps) {
                   <Alert
                     icon={<IconCheck size={16} />}
                     title="Analysis Complete"
-                    color="green"
+                    color={analysisResult.is_correct ? "green" : "orange"}
                     variant="light"
                     style={{ flexShrink: 0 }}
                   >
-                    Successfully analyzed your ASL sign!
+                    {analysisResult.is_correct 
+                      ? `Correct! You signed ${analysisResult.analyzed_letter} (${analysisResult.score}/3 stars)` 
+                      : `Not quite right. You signed ${analysisResult.analyzed_letter || 'unidentified'}, but the target was ${analysisResult.expected_letter} (${analysisResult.score}/3 stars)`
+                    }
                   </Alert>
 
                   <Box style={{ flex: 1, minHeight: 0 }}>
@@ -1071,7 +1045,7 @@ export default function Lesson1Page() {
   useEffect(() => {
     if (stage === "done" && userId && !scoreUpdated) {
       const totalPoints = dragDropScore + cameraScore; // sum of both games
-      addLessonScore(userId, totalPoints);
+      addLesson1Score(userId, totalPoints);
       setScoreUpdated(true);
     }
   }, [stage, userId, scoreUpdated, dragDropScore, cameraScore]);
@@ -1129,19 +1103,33 @@ export default function Lesson1Page() {
       onDone={async (score: number) => {
         setDragDropScore(score);
         setStage("camera");
-        if (userId) await updateLessonProgress(userId, 2); // first game done
+        if (userId) await updateLesson1Progress(userId, 2); // first game done
       }} />;
 
   // When CameraRecap finishes
   if (stage === "camera")
     return <CameraRecap
       letters={["A", "L", "F", "I", "K"]}
-      onDone={async (score: number) => { // <-- async added
-        setCameraScore(score * 3);
+      onDone={async (correctAnswers: number, totalQuestions: number) => {
+        // Process camera game results using the new utility
+        const cameraGameResult = processCameraGameResult(
+          totalQuestions,
+          correctAnswers,
+          CAMERA_GAME_CONFIGS.lesson1.pointsPerCorrect,
+          CAMERA_GAME_CONFIGS.lesson1.skipPenalty
+        );
+        
+        setCameraScore(cameraGameResult.score);
         setStage("done");
+        
         if (userId) {
-          await updateLessonProgress(userId, 3); // final stage done
-          await addLessonScore(userId, dragDropScore + score * 3); // total score updated only now
+          await updateCameraGameProgressAndScore(
+            userId,
+            0, // module 0
+            1, // lesson 1
+            cameraGameResult,
+            dragDropScore
+          );
         }
       }} />;
 
@@ -1336,7 +1324,7 @@ export default function Lesson1Page() {
             // After finishing learning pages
             <Button color="green" onClick={async () => {
               setStage("dragdrop");
-              if (userId) await updateLessonProgress(userId, 1); // learning done
+              if (userId) await updateLesson1Progress(userId, 1); // learning done
             }}>
               Start Games
             </Button>

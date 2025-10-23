@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Container, Title, Text, Button, Group, Card } from "@mantine/core";
 import Link from "next/link";
+import { updateLessonProgress, addLessonScore } from "@/lib/lessonProgress";
 
 //supaj
 import { createClient } from "@supabase/supabase-js";
@@ -29,58 +30,13 @@ function shuffle(arr) {
   return a;
 }
 
-// Only updates m0l3p (progress)
-async function updateLessonProgress(userId: string, progressStep: number) {
-  const { data: userData, error: fetchError } = await supabase
-    .from("users")
-    .select("m0l3p")
-    .eq("id", userId)
-    .single();
-
-  if (fetchError) return console.error("Error fetching progress:", fetchError);
-
-  const currentProgress = userData.m0l3p ?? 0;
-  const newProgress = Math.max(currentProgress, progressStep); // never go backward
-
-  const { data, error: updateError } = await supabase
-    .from("users")
-    .update({ m0l3p: newProgress })
-    .eq("id", userId)
-    .select();
-
-  if (updateError) console.error("Error updating progress:", updateError);
-  else console.log("Progress updated:", data);
+// Helper functions for lesson-specific progress and scoring
+async function updateLesson3Progress(userId: string, progressStep: number) {
+  return updateLessonProgress(userId, 'm0l3p', progressStep);
 }
 
-// Add lesson score to Supabase
-async function addLessonScore(userId: string, points: number) {
-  const { data: userData, error: fetchError } = await supabase
-    .from("users")
-    .select("score, m0l3, lessons")
-    .eq("id", userId)
-    .single();
-
-  if (fetchError) return console.error("Error fetching user data:", fetchError);
-
-  const totalScore = userData.score ?? 0;
-  const lessonScore = userData.m0l3 ?? 0;
-  const lessonCount = userData.lessons ?? 0;
-
-  const isFirstAttempt = lessonScore === 0;
-  const newTotalScore = isFirstAttempt ? totalScore + points : totalScore;
-  const newLessonScore = Math.max(lessonScore, points);
-
-  // Increment lesson counter only if first non-zero score
-  const incrementLesson = isFirstAttempt && points > 0 ? lessonCount + 1 : lessonCount;
-
-  const { data, error: updateError } = await supabase
-    .from("users")
-    .update({ score: newTotalScore, m0l3: newLessonScore, lessons: incrementLesson })
-    .eq("id", userId)
-    .select();
-
-  if (updateError) console.error("Error updating score:", updateError);
-  else console.log("Score updated:", data);
+async function addLesson3Score(userId: string, points: number) {
+  return addLessonScore(userId, 'm0l3', points);
 }
 
 /* ---------- QUICK TAP GAME ---------- */
@@ -243,10 +199,10 @@ export default function Lesson3Page() {
     setStage("done");
     if (userId && !scoreUpdated) {
       // Update score
-      await addLessonScore(userId, score);
+      await addLesson3Score(userId, score);
 
       // ✅ Update lesson progress
-      await updateLessonProgress(userId, 2);
+      await updateLesson3Progress(userId, 2);
       setScoreUpdated(true);
     }
   };
@@ -357,7 +313,7 @@ export default function Lesson3Page() {
             // After finishing learning pages
                         <Button color="green" onClick={async () => {
                           setStage("game");
-                          if (userId) await updateLessonProgress(userId, 1); // learning done
+                          if (userId) await updateLesson3Progress(userId, 1); // learning done
                         }}>
                           Start Games
                         </Button>

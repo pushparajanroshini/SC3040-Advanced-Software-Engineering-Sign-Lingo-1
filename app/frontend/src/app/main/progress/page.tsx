@@ -26,7 +26,7 @@ import {
     IconCircleCheck,
 } from "@tabler/icons-react"
 import { TypeAnimation } from "react-type-animation";
-import { Nunito } from 'next/font/google'
+import { Nunito, Lobster } from 'next/font/google'
 import Link from "next/link";
 
 import { useEffect, useState, memo, useMemo } from "react";
@@ -34,14 +34,12 @@ import { createClient } from "@supabase/supabase-js";
 import { ProgressSkeleton } from "@/components/SkeletonLoader";
 
 const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 );
 
-const nunito = Nunito({
-    subsets: ['latin'],
-    weight: ['700'],
-})
+const nunito = Nunito({ subsets: ['latin'], weight: ['700'] })
+const lobster = Lobster({ weight: '400', subsets: ['latin'] });
 
 const ASLHomePage = memo(() => {
     const [lessonsCompleted, setLessonsCompleted] = useState(0);
@@ -53,12 +51,12 @@ const ASLHomePage = memo(() => {
     // fetch current user
     useEffect(() => {
         (async () => {
-        const { data: { user }, error } = await supabase.auth.getUser();
-        if (error) {
-            console.error("Error fetching user:", error);
-            return;
-        }
-        if (user) setUserId(user.id);
+            const { data: { user }, error } = await supabase.auth.getUser();
+            if (error) {
+                console.error("Error fetching user:", error);
+                return;
+            }
+            if (user) setUserId(user.id);
         })();
     }, []);
 
@@ -66,40 +64,39 @@ const ASLHomePage = memo(() => {
     useEffect(() => {
         if (!userId) return;
         (async () => {
-        setLoading(true);
-        const { data, error } = await supabase
-            .from("users")
-            .select("lessons, badges")
-            .eq("id", userId)
-            .single();
+            setLoading(true);
+            const { data, error } = await supabase
+                .from("users")
+                .select("lessons, badges")
+                .eq("id", userId)
+                .single();
 
-        if (error) {
-            console.error("Error fetching lessons:", error);
-        } else if (data) {
-            setLessonsCompleted(data.lessons ?? 0);
-            setBadges(data.badges ?? 0);
-            setTotalLessons(3);
-        }
-        setLoading(false);
+            if (error) {
+                console.error("Error fetching lessons:", error);
+            } else if (data) {
+                setLessonsCompleted(data.lessons ?? 0);
+                setBadges(data.badges ?? 0);
+                setTotalLessons(3);
+            }
+            setLoading(false);
         })();
     }, [userId]);
 
-    const progressPercent = useMemo(() => 
+    const progressPercent = useMemo(() =>
         totalLessons > 0 ? (lessonsCompleted / totalLessons) * 100 : 0,
         [lessonsCompleted, totalLessons]
     );
-    
+
     if (loading) {
         return <ProgressSkeleton />;
     }
-    
+
     return (
         <div>
             <Tabs defaultValue="progress" orientation="horizontal">
                 <Center mb="xl">
                     <Stack align="center" gap="lg" maw={600} style={{ paddingTop: 100 }}>
-
-                        <Title order={1} className={nunito.className} style={{ display: "inline-block", fontSize: '4rem', textAlign: "center" }}>
+                        <Title order={1} className={lobster.className} style={{ display: "inline-block", fontSize: '4.5rem', textAlign: "center" }}>
                             Welcome back to{" "}
                             <span style={{ display: "inline-block", minWidth: "800px", textAlign: "center" }}>
                                 <TypeAnimation
@@ -115,7 +112,6 @@ const ASLHomePage = memo(() => {
                                 />
                             </span>
                         </Title>
-
                         <Text size="lg" c="dimmed" ta="center">
                             Continue learning American Sign Language through interactive lessons, games, and real-time translation
                             practice.
@@ -123,7 +119,7 @@ const ASLHomePage = memo(() => {
                         <Group gap="md">
                             <Link href="/main/learning" passHref style={{ textDecoration: "none" }}>
                                 <Button size="lg" color="red.6" leftSection={<IconPlayerPlay size={20} />}>
-                                Continue Learning
+                                    Continue Learning
                                 </Button>
                             </Link>
                         </Group>

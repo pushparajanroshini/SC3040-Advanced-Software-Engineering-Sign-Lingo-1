@@ -303,7 +303,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
         })}
       </div>
 
-      <Group mb="md" wrap="wrap">
+      <Group mb="md" wrap="wrap" style={{ justifyContent: "center", margin: "20px" }}>
         {tiles.map((t) => (
           <img
             key={t}
@@ -318,8 +318,8 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
             draggable={!checked}
             onDragStart={(e) => onDragStart(e, t)}
             style={{
-              width: "70px",
-              height: "80px",
+              width: "100px",
+              height: "120px",
               borderRadius: "8px",
               border: "1px solid #ccc",
               cursor: checked ? "not-allowed" : "grab",

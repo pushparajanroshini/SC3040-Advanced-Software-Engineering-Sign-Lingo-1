@@ -33,43 +33,40 @@ async def get_image_url(
         # Get Supabase clients
         supabase_admin = get_supabase_admin_client()  # For file listing
         supabase = get_supabase_client()  # For public URL generation
-        
+
         # Define the bucket name (you can change this to match your storage bucket)
         bucket_name = "Sign Images"  # Change this to match your actual bucket name
-        
+
         # Get the public URL for the image
         try:
             # This creates a signed URL that's valid for 1 hour
             # For public images, you can also use the direct public URL
             response = supabase.storage.from_(bucket_name).get_public_url(filename)
-            
-            # Alternative: If you want to check if the file exists first
-            # files = supabase.storage.from_(bucket_name).list()
-            # if not any(file['name'] == filename for file in files):
-            #     raise HTTPException(status_code=404, detail="Image not found")
-            
+
             logger.info(f"Successfully generated URL for image: {filename}")
-            
+
             return {
                 "success": True,
                 "filename": filename,
                 "url": response,
                 "bucket": bucket_name
             }
-            
+
         except Exception as storage_error:
             logger.error(f"Storage error for filename {filename}: {storage_error}")
-            
+
             # If the file doesn't exist or there's a storage error, return a 404
             raise HTTPException(
-                status_code=404, 
+                status_code=404,
                 detail=f"Image '{filename}' not found in storage bucket '{bucket_name}'"
             )
-    
+    except HTTPException:
+        # Re-raise HTTP exceptions (like 404) without wrapping into 500
+        raise
     except Exception as e:
         logger.error(f"Error retrieving image {filename}: {e}")
         raise HTTPException(
-            status_code=500, 
+            status_code=500,
             detail=f"Internal server error while retrieving image: {str(e)}"
         )
 

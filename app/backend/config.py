@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 import os
 
@@ -32,9 +32,10 @@ class Settings(BaseSettings):
     # OpenAI API Configuration
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = False
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        case_sensitive=False,
+    )
 
 
 # Create settings instance

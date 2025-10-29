@@ -29,8 +29,10 @@ jobs:
         run: python -m pip install --upgrade pip
 
       - name: Install dependencies
-        run: pip install -r App/backend/requirements.txt
+        working-directory: App/backend
+        run: pip install -r requirements.txt
 
       - name: Run tests
-        run: pytest -q App/backend/tests
+        working-directory: App/backend
+        run: pytest -q
 

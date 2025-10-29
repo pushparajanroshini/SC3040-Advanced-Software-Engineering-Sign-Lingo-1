@@ -50,6 +50,10 @@ const ASLHomePage = memo(() => {
 
     // fetch current user
     useEffect(() => {
+        if (process.env.NEXT_PUBLIC_TEST_MODE === 'true') {
+            setUserId('test-user-id');
+            return;
+        }
         (async () => {
             const { data: { user }, error } = await supabase.auth.getUser();
             if (error) {

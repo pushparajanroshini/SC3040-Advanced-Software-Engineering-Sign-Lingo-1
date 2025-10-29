@@ -3,11 +3,11 @@ name: Backend Pytest
 on:
   push:
     paths:
-      - 'App/backend/**'
+      - 'app/backend/**'
       - '.github/workflows/backend-pytest.yml'
   pull_request:
     paths:
-      - 'App/backend/**'
+      - 'app/backend/**'
       - '.github/workflows/backend-pytest.yml'
 
 jobs:
@@ -22,9 +22,9 @@ jobs:
         run: |
           pwd
           ls -la
-          ls -la App || true
-          ls -la App/backend || true
-          test -f App/backend/requirements.txt && echo "Found App/backend/requirements.txt" || (echo "requirements.txt not found at App/backend" && exit 1)
+          ls -la app || true
+          ls -la app/backend || true
+          test -f app/backend/requirements.txt && echo "Found app/backend/requirements.txt" || (echo "requirements.txt not found at app/backend" && exit 1)
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,10 +37,10 @@ jobs:
         run: python -m pip install --upgrade pip
 
       - name: Install dependencies
-        working-directory: App/backend
+        working-directory: app/backend
         run: pip install -r requirements.txt
 
       - name: Run tests
-        working-directory: App/backend
+        working-directory: app/backend
         run: pytest -q
 

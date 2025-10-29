@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import path from 'path';
 
 test('test', async ({ page }) => {
   // Recording...
@@ -10,9 +11,10 @@ test('test', async ({ page }) => {
   await expect(page.locator('body')).toContainText('Playground');
   await expect(page.locator('body')).toContainText('Upload Image');
   await expect(page.locator('body')).toContainText('Enable Webcam');
-  await page.getByRole('button', { name: 'Upload Image' }).click();
+  const filePath = path.resolve(__dirname, 'L.jpg');
+  await page.locator('input[type="file"]').setInputFiles(filePath);
   await expect(page.locator('body')).toContainText('Analyze ASL Sign');
   await page.getByRole('button', { name: 'Analyze ASL Sign' }).click();
+  // Optional: clean up the uploaded image state
   await page.getByRole('button', { name: 'Remove Image' }).click();
-  await page.getByRole('button', { name: 'photo_2025-10-29 21.16.38.jpeg' }).click();
 });

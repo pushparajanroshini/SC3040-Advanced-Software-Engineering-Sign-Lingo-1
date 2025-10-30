@@ -41,8 +41,15 @@ def fake_user() -> Dict[str, Any]:
 
 @pytest.fixture()
 def authed_client(app, fake_user) -> TestClient:
-    app.dependency_overrides[auth.get_current_user] = lambda: fake_user
-    app.dependency_overrides[auth.get_current_user_optional] = lambda: fake_user
+    # Use override functions that accept optional args to avoid signature issues
+    def _override_get_current_user(_credentials=None):
+        return fake_user
+
+    def _override_get_current_user_optional(_credentials=None):
+        return fake_user
+
+    app.dependency_overrides[auth.get_current_user] = _override_get_current_user
+    app.dependency_overrides[auth.get_current_user_optional] = _override_get_current_user_optional
     try:
         yield TestClient(app)
     finally:

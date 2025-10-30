@@ -25,8 +25,9 @@ def get_supabase_client() -> Client:
         settings.supabase_publishable_key
     )
 
-# Security scheme
+# Security schemes
 security = HTTPBearer()
+optional_security = HTTPBearer(auto_error=False)
 
 class SupabaseAuth:
     """Supabase authentication handler"""
@@ -88,6 +89,9 @@ class SupabaseAuth:
                 "updated_at": payload.get("exp")   # Expires at
             }
             
+        except HTTPException:
+            # Preserve specific HTTP errors raised above (e.g., 500 missing secret, 401 invalid payload)
+            raise
         except JWTError as e:
             print(f"JWT verification error: {e}")
             raise HTTPException(
@@ -119,7 +123,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
     token = credentials.credentials
     return SupabaseAuth.verify_jwt_token(token)
 
-def get_current_user_optional(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Optional[Dict[str, Any]]:
+def get_current_user_optional(credentials: Optional[HTTPAuthorizationCredentials] = Depends(optional_security)) -> Optional[Dict[str, Any]]:
     """
     Optional dependency to get current user (doesn't raise exception if no token)
     

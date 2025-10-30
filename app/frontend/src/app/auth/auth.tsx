@@ -20,6 +20,7 @@ export function AuthenticationPage(props: PaperProps) {
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState('');
     const [showOTP, setShowOTP] = useState(false);
+    const [confirmationSent, setConfirmationSent] = useState(false);
 
     const handleAuth = async (email: string, password?: string) => {
         setLoading(true);
@@ -36,7 +37,8 @@ export function AuthenticationPage(props: PaperProps) {
                 });
                 
                 if (error) throw error;
-                setShowOTP(true);
+                // For register flow, show a confirmation message instead of the OTP view
+                setConfirmationSent(true);
             } else {
                 // Sign in with OTP
                 const { error } = await supabase.auth.signInWithOtp({
@@ -96,7 +98,13 @@ export function AuthenticationPage(props: PaperProps) {
                 </Text>
 
                 <Paper radius="md" p="xl" withBorder {...props}>
-                    {showOTP ? (
+                    {confirmationSent && type === 'register' && !showOTP ? (
+                        <Stack>
+                            <Title order={4}>Confirmation email was sent</Title>
+                            <Text c="dimmed">Please check your inbox and click the confirmation link to continue.</Text>
+                            <Anchor component="button" onClick={() => setConfirmationSent(false)}>Back</Anchor>
+                        </Stack>
+                    ) : showOTP ? (
                         <OTPVerification email={email} onBack={handleBack} onSuccess={handleOTPSuccess} />
                     ) : type === 'login' ? (
                         <LoginForm loading={loading} onToggle={toggle} onAuth={handleAuth} />

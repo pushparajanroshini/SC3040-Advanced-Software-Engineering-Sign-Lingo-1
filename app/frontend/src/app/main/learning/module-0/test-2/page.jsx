@@ -59,6 +59,7 @@ export default function Test2SudokuPage() {
     )
   );
   const [checked, setChecked] = useState(false);
+  const [selectedNumber, setSelectedNumber] = useState(null);
 
   const place = (n, r, c) => {
     setGrid((g) =>
@@ -78,6 +79,7 @@ export default function Test2SudokuPage() {
     const num = Number(token);
     if (!num || grid[r][c].fixed) return;
     place(num, r, c);
+    setSelectedNumber(null);
   };
 
   const onDragStart = (e, n) => e.dataTransfer.setData("text/plain", n);
@@ -275,6 +277,13 @@ export default function Test2SudokuPage() {
                 onDoubleClick={() => onDoubleClick(cell.r, cell.c)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => onDrop(e, cell.r, cell.c)}
+                onClick={() => {
+                  if (grid[cell.r][cell.c].fixed) return;
+                  if (!selectedNumber) return;
+                  const n = Number(selectedNumber);
+                  if (!n) return;
+                  place(n, cell.r, cell.c);
+                }}
                 title={cell.fixed ? "Given" : "Double-click to clear"}
                 style={{
                   position: "relative",
@@ -346,9 +355,10 @@ export default function Test2SudokuPage() {
                 key={n}
                 draggable
                 onDragStart={(e) => onDragStart(e, n)}
+                onClick={() => setSelectedNumber(n)}
                 style={{
                   width: 72,
-                  border: "1px solid #d1d5db",
+                  border: selectedNumber === n ? "2px solid #3b82f6" : "1px solid #d1d5db",
                   borderRadius: 12,
                   overflow: "hidden",
                   cursor: "grab",

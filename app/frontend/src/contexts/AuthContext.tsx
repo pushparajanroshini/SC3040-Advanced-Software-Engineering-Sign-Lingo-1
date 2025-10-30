@@ -24,11 +24,72 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    // Auto-login a real Supabase test user (frontend-only) to obtain a valid JWT
+    if (process.env.NEXT_PUBLIC_AUTO_LOGIN_TEST_USER === 'true') {
+      const autoLogin = async () => {
+        try {
+          const testEmail = process.env.NEXT_PUBLIC_TEST_EMAIL as string | undefined;
+          const testPassword = process.env.NEXT_PUBLIC_TEST_PASSWORD as string | undefined;
+          if (!testEmail || !testPassword) {
+            setLoading(false);
+            return;
+          }
+
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData?.session) {
+            setUser(sessionData.session.user);
+            setLoading(false);
+            return;
+          }
+
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email: testEmail,
+            password: testPassword,
+          });
+          if (error) {
+            setUser(null);
+          } else {
+            setUser(data.user ?? null);
+          }
+        } catch {
+          setUser(null);
+        } finally {
+          setLoading(false);
+        }
+      };
+      autoLogin();
+      return;
+    }
+
+    // Bypass Supabase auth in test mode
+    if (process.env.NEXT_PUBLIC_TEST_MODE === 'true') {
+      setUser({
+        id: 'test-user-id',
+        aud: 'authenticated',
+        email: 'test@example.com',
+        role: 'authenticated',
+        app_metadata: {},
+        user_metadata: {},
+        created_at: new Date().toISOString(),
+        confirmed_at: new Date().toISOString(),
+        last_sign_in_at: new Date().toISOString(),
+        phone: '',
+        identities: [],
+      } as User);
+      setLoading(false);
+      return;
+    }
+
     // Get initial session
     const getInitialSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      setLoading(false);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        setUser(session?.user ?? null);
+      } catch (err) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     };
 
     getInitialSession();

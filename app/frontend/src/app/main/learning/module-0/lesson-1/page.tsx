@@ -94,6 +94,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
   const [bins, setBins] = useState<Bin[]>(() => letters.map((l) => ({ letter: l })));
   const [tiles, setTiles] = useState<string[]>(() => shuffle(letters));
   const [checked, setChecked] = useState<boolean>(false);
+  const [selectedTile, setSelectedTile] = useState<string | null>(null);
 
   const onDragStart = (e: React.DragEvent<HTMLImageElement>, token: string) => {
     // normalize token to a simple trimmed string to avoid accidental spacing/formatting issues
@@ -128,6 +129,7 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
       const without = prev.filter((t) => t !== token);
       return had ? shuffle(without.concat([had])) : without;
     });
+    setSelectedTile(null);
   };
 
   const removeFromBin = (letter: string) => {
@@ -189,6 +191,19 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
               key={b.letter}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => onDrop(e, b.letter)}
+              onClick={() => {
+                if (checked) return;
+                if (!selectedTile) return;
+                const token = selectedTile.trim();
+                if (!ASSETS[token]) return;
+                const had = bins.find((x) => x.letter === b.letter)?.placed;
+                setBins((prev: Bin[]) => prev.map((x: Bin) => (x.letter === b.letter ? { ...x, placed: token } : x)));
+                setTiles((prev: string[]) => {
+                  const without = prev.filter((t) => t !== token);
+                  return had ? shuffle(without.concat([had])) : without;
+                });
+                setSelectedTile(null);
+              }}
               onDoubleClick={() => !checked && removeFromBin(b.letter)}
               style={{
                 border: borderColor,
@@ -276,11 +291,15 @@ function DragDropGame({ letters, onDone }: { letters: string[]; onDone: (score: 
             }}
             draggable={!checked}
             onDragStart={(e) => onDragStart(e, t)}
+            onClick={() => {
+              if (checked) return;
+              setSelectedTile(t);
+            }}
             style={{
               width: "100px",
               height: "120px",
               borderRadius: "8px",
-              border: "1px solid #ccc",
+              border: selectedTile === t ? "3px solid #3b82f6" : "1px solid #ccc",
               cursor: checked ? "not-allowed" : "grab",
               background: "#fff",
               userSelect: 'none',

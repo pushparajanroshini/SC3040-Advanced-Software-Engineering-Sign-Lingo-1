@@ -47,7 +47,7 @@ export function RegisterForm({ loading, onToggle, onAuth }: Props) {
                     gradient={{ from: 'indigo', to: 'violet', deg: 90 }} 
                     disabled={isPending || !email}
                 >
-                    {loading ? 'Sending OTP...' : 'Send OTP'}
+                    {loading ? 'Sending confirmation link...' : 'Send confirmation link'}
                 </Button>
             </Group>
         </form>
